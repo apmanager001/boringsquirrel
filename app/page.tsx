@@ -23,10 +23,16 @@ import {
   getGameLeaderboard,
   type SupportedScoreGameSlug,
 } from "@/lib/game-scores";
-import { buildMetadata, gameCatalog, getGameBySlug } from "@/lib/site";
+import {
+  buildMetadata,
+  getGameBySlug,
+  isListedGame,
+  listedGameCatalog,
+} from "@/lib/site";
 
 const homepageLeaderboardGameSlugs: SupportedScoreGameSlug[] = [
   "sudoku",
+  "cave-diver",
   "wordle",
   "waffle",
   "word-search",
@@ -73,7 +79,7 @@ export default async function Home() {
         homepageLeaderboardGameSlugs.map(async (slug) => {
           const game = getGameBySlug(slug);
 
-          if (!game) {
+          if (!game || !isListedGame(game)) {
             return null;
           }
 
@@ -87,7 +93,7 @@ export default async function Home() {
         dailyPuzzleGameSlugs.map(async (slug) => {
           const game = getGameBySlug(slug);
 
-          if (!game) {
+          if (!game || !isListedGame(game)) {
             return null;
           }
 
@@ -245,7 +251,7 @@ export default async function Home() {
           </h2>
         </div>
         <div className="grid gap-6 lg:grid-cols-3">
-          {gameCatalog.map((game) => (
+          {listedGameCatalog.map((game) => (
             // <GameCard key={game.slug} game={game} />
             <GameTable key={game.slug} game={game} />
           ))}

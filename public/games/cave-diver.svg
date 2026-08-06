@@ -1,0 +1,32 @@
+<svg width="1200" height="800" viewBox="0 0 1200 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="87" y1="62" x2="1058" y2="734" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#081322"/>
+      <stop offset="1" stop-color="#17334A"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="442" y1="359" x2="844" y2="310" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6CEBFF" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#B9FFD7" stop-opacity="0.2"/>
+    </linearGradient>
+    <linearGradient id="route" x1="180" y1="520" x2="1010" y2="230" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4ED7FF"/>
+      <stop offset="1" stop-color="#7AFFC7"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" rx="56" fill="url(#bg)"/>
+  <path d="M0 92C134 188 250 230 397 230C564 230 640 139 782 139C932 139 1045 217 1200 176V0H0V92Z" fill="#13273B"/>
+  <path d="M0 710C126 648 224 610 355 595C525 576 676 661 831 666C980 671 1099 604 1200 514V800H0V710Z" fill="#0E2033"/>
+  <path d="M118 578C239 548 305 514 394 430C493 338 584 286 699 279C807 273 903 315 994 366C1054 400 1104 416 1160 407" stroke="url(#route)" stroke-width="30" stroke-linecap="round"/>
+  <path d="M580 364C663 385 730 438 808 523" stroke="#53DBFF" stroke-width="22" stroke-linecap="round" opacity="0.74"/>
+  <path d="M732 322C807 265 889 224 1005 196" stroke="#7BFFD2" stroke-width="22" stroke-linecap="round" opacity="0.63"/>
+  <path d="M438 359L842 264V468L438 359Z" fill="url(#beam)"/>
+  <circle cx="383" cy="360" r="31" fill="#FFD07A"/>
+  <rect x="312" y="333" width="108" height="54" rx="27" fill="#FFE7AB"/>
+  <circle cx="412" cy="325" r="18" fill="#89E8FF"/>
+  <circle cx="964" cy="186" r="18" fill="#FFF0B8" opacity="0.58"/>
+  <circle cx="1012" cy="225" r="8" fill="#FFF0B8" opacity="0.4"/>
+  <circle cx="900" cy="552" r="16" fill="#7CFFD0" opacity="0.17"/>
+  <circle cx="995" cy="475" r="10" fill="#7CFFD0" opacity="0.12"/>
+  <path d="M826 156C856 128 899 121 934 141" stroke="#FFF2C1" stroke-width="6" stroke-linecap="round" opacity="0.5"/>
+  <path d="M893 524C919 506 950 506 975 526" stroke="#85FFD1" stroke-width="6" stroke-linecap="round" opacity="0.36"/>
+</svg>

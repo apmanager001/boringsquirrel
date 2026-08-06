@@ -1,4 +1,5 @@
 import { formatAcornSweeperTime } from "@/lib/games/acornsweeper";
+import { formatCaveDiverTime } from "@/lib/games/cave-diver";
 import { formatSudokuTime } from "@/lib/games/sudoku";
 import { formatWaffleTime } from "@/lib/games/waffle";
 import { formatWordSearchTime } from "@/lib/games/word-search";
@@ -76,6 +77,19 @@ export function formatGameScoreDetails(
       difficulty,
       elapsedSeconds !== null ? formatAcornSweeperTime(elapsedSeconds) : null,
       flagSummary,
+    ].filter((part): part is string => Boolean(part));
+
+    return parts.join(" · ");
+  }
+
+  if (gameSlug === "cave-diver") {
+    const clearedChambers = readNumber(details, "clearedChambers");
+    const depthMeters = readNumber(details, "depthMeters");
+    const elapsedSeconds = readNumber(details, "elapsedSeconds");
+    const parts = [
+      clearedChambers !== null ? `${clearedChambers} clears` : null,
+      depthMeters !== null ? `${depthMeters}m` : null,
+      elapsedSeconds !== null ? formatCaveDiverTime(elapsedSeconds) : null,
     ].filter((part): part is string => Boolean(part));
 
     return parts.join(" · ");

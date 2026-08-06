@@ -1,14 +1,15 @@
 import { GameCard } from "@/components/game-card";
-import { buildMetadata, gameCatalog } from "@/lib/site";
+import { buildMetadata, listedGameCatalog } from "@/lib/site";
 
 export const metadata = buildMetadata({
   title: "Games",
   description:
-    "Explore browser games from Boring Squirrel, including Sudoku, Wordle, Waffle, Word Search, Oilcap, and AcornSweeper.",
+    "Explore browser games from Boring Squirrel, including Sudoku, Cave Diver, Wordle, Waffle, Word Search, Oilcap, and AcornSweeper.",
   path: "/games",
   keywords: [
     "browser games",
     "sudoku",
+    "cave diving",
     "wordle",
     "waffle",
     "word search",
@@ -37,7 +38,7 @@ export default function GamesPage() {
       </section>
 
       <section className="mt-12 grid gap-6 lg:grid-cols-3">
-        {gameCatalog.map((game) => (
+        {listedGameCatalog.map((game) => (
           <GameCard key={game.slug} game={game} />
         ))}
       </section>

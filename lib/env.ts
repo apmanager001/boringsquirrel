@@ -30,6 +30,8 @@ export const env = {
   socialXUrl: process.env.SOCIAL_X_URL,
   socialGithubUrl: process.env.SOCIAL_GITHUB_URL,
   socialBlueskyUrl: process.env.SOCIAL_BLUESKY_URL,
+  turnstileSiteKey: process.env.CLOUDFLARE_TURNSTILE_SITEKEY,
+  turnstileSecretKey: process.env.CLOUDFLARE_TURNSTILE_SECRETKEY,
 };
 
 export function hasMongoConfig() {
@@ -46,4 +48,8 @@ export function hasBetterAuthConfig() {
 
 export function hasGoogleAuthConfig() {
   return Boolean(env.googleClientId && env.googleClientSecret);
+}
+
+export function hasTurnstileConfig() {
+  return Boolean(env.turnstileSiteKey && env.turnstileSecretKey);
 }

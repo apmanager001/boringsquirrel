@@ -1,6 +1,7 @@
 "use server";
 
 import { submitContactMessage } from "@/lib/contact";
+import { verifyTurnstileToken } from "@/lib/turnstile";
 
 type ContactField = "name" | "email" | "subject" | "message";
 
@@ -49,6 +50,16 @@ export async function sendContactForm(
       status: "error",
       message: "Please fix the highlighted fields and try again.",
       errors,
+    };
+  }
+
+  const turnstileToken = String(formData.get("cf-turnstile-response") ?? "");
+  const turnstilePassed = await verifyTurnstileToken(turnstileToken);
+
+  if (!turnstilePassed) {
+    return {
+      status: "error",
+      message: "Please complete the verification challenge and try again.",
     };
   }
 

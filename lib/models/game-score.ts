@@ -3,6 +3,7 @@ import { CLASSIC_SCORE_KEY } from "@/lib/games/daily";
 
 const supportedGameSlugs = [
   "sudoku",
+  "cave-diver",
   "wordle",
   "waffle",
   "word-search",

@@ -1,6 +1,7 @@
 import { Mail } from "lucide-react";
 import { ContactForm } from "@/app/contact/contact-form";
 import { buildMetadata } from "@/lib/site";
+import { env } from "@/lib/env";
 
 export const metadata = buildMetadata({
   title: "Contact",
@@ -51,7 +52,7 @@ export default function ContactPage() {
       </section>
 
       <section className="mt-12">
-        <ContactForm />
+        <ContactForm turnstileSiteKey={env.turnstileSiteKey} />
       </section>
     </main>
   );

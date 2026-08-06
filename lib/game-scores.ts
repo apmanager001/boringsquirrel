@@ -8,7 +8,13 @@ export type GameScoreDetails = Record<string, GameScoreDetailValue>;
 
 export type SupportedScoreGameSlug = Extract<
   GameEntry["slug"],
-  "sudoku" | "wordle" | "waffle" | "word-search" | "oilcap" | "acornsweeper"
+  | "sudoku"
+  | "cave-diver"
+  | "wordle"
+  | "waffle"
+  | "word-search"
+  | "oilcap"
+  | "acornsweeper"
 >;
 
 export type SavedGameScore = {
@@ -183,6 +189,7 @@ export function isSupportedScoreGame(
 ): gameSlug is SupportedScoreGameSlug {
   return [
     "sudoku",
+    "cave-diver",
     "wordle",
     "waffle",
     "word-search",

@@ -4,6 +4,7 @@ import { env } from "@/lib/env";
 export type GameEntry = {
   slug:
     | "sudoku"
+    | "cave-diver"
     | "wordle"
     | "waffle"
     | "word-search"
@@ -15,6 +16,7 @@ export type GameEntry = {
   longDescription: string;
   heroImage: string;
   status: string;
+  draft: boolean;
   scoreHook: string;
   features: string[];
   keywords: string[];
@@ -66,6 +68,7 @@ export const gameCatalog: GameEntry[] = [
       "Solve Sudoku puzzles across three difficulty levels, add notes to track your logic, and compete on the global leaderboard.",
     heroImage: "/games/sudoku.webp",
     status: "Ready To Play",
+    draft: false,
     scoreHook:
       "Each completed board scores from difficulty, remaining speed bonus, and mistake control.",
     features: [
@@ -82,6 +85,33 @@ export const gameCatalog: GameEntry[] = [
     ],
   },
   {
+    slug: "cave-diver",
+    name: "Cave Diver",
+    eyebrow: "Survival",
+    description:
+      "Pick a glowing branch inside a neon-black cave, trust your luck, and push deeper before a hidden hazard ends the run.",
+    longDescription:
+      "Choose unknown branches directly from the cave map, survive hidden squeezes, silt blooms, and bad currents, and keep descending as each chamber offers more exits.",
+    heroImage: "/games/cave-diver.svg",
+    status: "Prototype",
+    draft: true,
+    scoreHook:
+      "Every chamber you survive pays a bigger depth bonus, but hidden squeezes, silt blooms, and side currents can kill the run instantly.",
+    features: [
+      "Branches are chosen directly from the cave image, so mobile players tap the route itself instead of scanning a separate control list.",
+      "Tunnel widths stay hidden and silhouettes give nothing away, turning every branch into a blind commitment.",
+      "Deeper chambers add more exits and more hazard outcomes, making long runs feel tighter, darker, and less predictable.",
+    ],
+    keywords: [
+      "cave diving game",
+      "cave-diver",
+      "path choice game",
+      "branching survival game",
+      "mobile browser game",
+      "underwater cave game",
+    ],
+  },
+  {
     slug: "wordle",
     name: "Wordle",
     eyebrow: "Word puzzle",
@@ -91,6 +121,7 @@ export const gameCatalog: GameEntry[] = [
       "Take on a fresh five-letter word, read the color feedback, and race the clock for a cleaner score on the leaderboard.",
     heroImage: "/games/wordle.webp",
     status: "Ready To Play",
+    draft: false,
     scoreHook:
       "Fewer guesses and faster solves keep more of the score intact for verified saves.",
     features: [
@@ -116,6 +147,7 @@ export const gameCatalog: GameEntry[] = [
       "Untangle a shuffled waffle grid, swap letters into six clean crossings, and bank the remaining move budget on the leaderboard.",
     heroImage: "/squirrelglasses.webp",
     status: "Ready To Play",
+    draft: true,
     scoreHook:
       "Every swap left in the budget adds bonus value on top of the time-based core score.",
     features: [
@@ -141,6 +173,7 @@ export const gameCatalog: GameEntry[] = [
       "Trace hidden words across a fresh grid, keep false lines down, and finish fast enough to save a better leaderboard run.",
     heroImage: "/games/search.webp",
     status: "Ready To Play",
+    draft: false,
     scoreHook:
       "Fast clears and fewer bad selections preserve the most score for the leaderboard.",
     features: [
@@ -165,6 +198,7 @@ export const gameCatalog: GameEntry[] = [
       "Choose from a rolling queue of pipe pieces, connect the source to the cap, and keep your score high by building a tight route with minimal leaks or wasted parts.",
     heroImage: "/games/oilcap.png",
     status: "Ready To Play",
+    draft: true,
     scoreHook:
       "Useful connected pipes score up, while isolated pieces and leaks cut the run back down.",
     features: [
@@ -190,6 +224,7 @@ export const gameCatalog: GameEntry[] = [
       "Avoid hidden acorns, flag danger with squirrel markers, and clear the field fast enough to post a verified score to the leaderboard.",
     heroImage: "/games/acorn.webp",
     status: "Ready To Play",
+    draft: false,
     scoreHook:
       "Each difficulty starts with a base score that drops over time, and only cleared fields can be saved.",
     features: [
@@ -206,6 +241,12 @@ export const gameCatalog: GameEntry[] = [
     ],
   },
 ];
+
+export function isListedGame(game: GameEntry) {
+  return !game.draft;
+}
+
+export const listedGameCatalog = gameCatalog.filter(isListedGame);
 
 export function getGameBySlug(slug: GameEntry["slug"]) {
   return gameCatalog.find((game) => game.slug === slug);

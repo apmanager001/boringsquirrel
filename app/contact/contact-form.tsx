@@ -1,18 +1,83 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useRef, useState } from "react";
+import Script from "next/script";
 import { Send } from "lucide-react";
-import { sendContactForm } from "@/app/contact/actions";
+import { sendContactForm, type ContactFormState } from "@/app/contact/actions";
 
-export function ContactForm() {
-  const initialState = {
-    status: "idle" as const,
+type TurnstileRenderOptions = {
+  sitekey: string;
+  callback: (token: string) => void;
+  "expired-callback"?: () => void;
+  "error-callback"?: () => void;
+};
+
+declare global {
+  interface Window {
+    turnstile?: {
+      render: (
+        container: HTMLElement,
+        options: TurnstileRenderOptions,
+      ) => string;
+      reset: (widgetId: string) => void;
+    };
+  }
+}
+
+export function ContactForm({
+  turnstileSiteKey,
+}: {
+  turnstileSiteKey?: string;
+}) {
+  const initialState: ContactFormState = {
+    status: "idle",
     message: "",
   };
+
+  const turnstileContainerRef = useRef<HTMLDivElement>(null);
+  const turnstileWidgetIdRef = useRef<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+
+  async function contactFormAction(
+    previousState: ContactFormState,
+    formData: FormData,
+  ) {
+    const result = await sendContactForm(previousState, formData);
+
+    // Turnstile tokens are single-use, so reset the widget and clear the
+    // token, forcing a fresh challenge before the next submit attempt.
+    setTurnstileToken(null);
+    if (turnstileWidgetIdRef.current) {
+      window.turnstile?.reset(turnstileWidgetIdRef.current);
+    }
+
+    return result;
+  }
+
   const [state, formAction, pending] = useActionState(
-    sendContactForm,
+    contactFormAction,
     initialState,
   );
+
+  function renderTurnstileWidget() {
+    if (
+      !turnstileSiteKey ||
+      !turnstileContainerRef.current ||
+      !window.turnstile
+    ) {
+      return;
+    }
+
+    turnstileWidgetIdRef.current = window.turnstile.render(
+      turnstileContainerRef.current,
+      {
+        sitekey: turnstileSiteKey,
+        callback: (token) => setTurnstileToken(token),
+        "expired-callback": () => setTurnstileToken(null),
+        "error-callback": () => setTurnstileToken(null),
+      },
+    );
+  }
 
   return (
     <form action={formAction} className="card-surface rounded-4xl p-6 sm:p-8">
@@ -83,6 +148,17 @@ export function ContactForm() {
         ) : null}
       </label>
 
+      {turnstileSiteKey ? (
+        <>
+          <Script
+            src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+            strategy="afterInteractive"
+            onReady={renderTurnstileWidget}
+          />
+          <div className="mt-5" ref={turnstileContainerRef} />
+        </>
+      ) : null}
+
       {state.message ? (
         <div
           className={`mt-5 rounded-[1.4rem] px-4 py-3 text-sm leading-7 ${
@@ -98,7 +174,7 @@ export function ContactForm() {
       <div className="mt-6 flex flex-wrap items-center justify-end gap-4">
         <button
           type="submit"
-          disabled={pending}
+          disabled={pending || (Boolean(turnstileSiteKey) && !turnstileToken)}
           className="btn btn-primary rounded-full px-6"
         >
           <Send className="size-4" />

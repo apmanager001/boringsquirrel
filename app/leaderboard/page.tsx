@@ -9,6 +9,7 @@ import { buildMetadata, formatDate, getGameBySlug } from "@/lib/site";
 
 const leaderboardGameSlugs: SupportedScoreGameSlug[] = [
   "sudoku",
+  "cave-diver",
   "wordle",
   "waffle",
   "word-search",
@@ -30,6 +31,7 @@ export const metadata = buildMetadata({
     "game leaderboard",
     "top scores",
     "sudoku leaderboard",
+    "cave diver leaderboard",
     "wordle leaderboard",
     "word search leaderboard",
     "oilcap leaderboard",

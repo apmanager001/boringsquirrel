@@ -1,3 +1,4 @@
+import path from "path";
 import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
 
@@ -15,6 +16,10 @@ const withMDX = createMDX({
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  // Prevent Next.js from walking up to the parent directory's
+  // package-lock.json (C:\backup\CoolifyServer holds many unrelated
+  // projects) and misresolving modules like tailwindcss from there.
+  outputFileTracingRoot: path.join(__dirname),
   pageExtensions: ["ts", "tsx", "md", "mdx"],
   serverExternalPackages: ["nodemailer"],
   images: {
