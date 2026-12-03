@@ -366,7 +366,7 @@ export function CaveDiverGame() {
         : "border-white/10 bg-white/5";
 
   return (
-    <div className="card-surface rounded-4xl p-4 sm:p-6">
+    <div className="card-surface rounded-2xl p-4 sm:p-6">
       <GameOverModal
         isComplete={Boolean(completedDive)}
         completionKey={completedDive?.runId ?? runId}
@@ -382,7 +382,7 @@ export function CaveDiverGame() {
         restartLabel="Dive again"
         onRestart={handleRestart}
       />
-      <div className="rounded-[1.8rem] border border-base-300/15 bg-[#04070d] p-4 text-white shadow-[0_32px_80px_rgba(0,0,0,0.45)] sm:p-6">
+      <div className="rounded-2xl border border-base-content/15 bg-[#04070d] p-4 text-white shadow-[0_32px_80px_rgba(0,0,0,0.45)] sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-xs uppercase tracking-[0.28em] text-white/55">
@@ -396,7 +396,7 @@ export function CaveDiverGame() {
             <button
               type="button"
               onClick={handleRestart}
-              className="btn btn-secondary rounded-full"
+              className="btn btn-secondary"
             >
               <RefreshCw className="size-4" />
               Restart run
@@ -409,7 +409,7 @@ export function CaveDiverGame() {
         </div>
 
         <div className="mt-6 grid gap-4 xl:grid-cols-[minmax(0,1fr)_14rem]">
-          <div className="overflow-hidden rounded-[1.6rem] border border-white/10 bg-[#050a12] p-4">
+          <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#050a12] p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="text-xs uppercase tracking-[0.26em] text-white/50">
@@ -425,7 +425,7 @@ export function CaveDiverGame() {
               </div>
             </div>
 
-            <div className="mt-5 overflow-hidden rounded-[1.4rem] border border-white/8 bg-[#02050b] p-3">
+            <div className="mt-5 overflow-hidden rounded-xl border border-white/8 bg-[#02050b] p-3">
               <div className="relative">
                 <svg
                   viewBox="0 0 540 320"
@@ -571,7 +571,7 @@ export function CaveDiverGame() {
           </div>
 
           <div className="grid gap-3 sm:grid-cols-3 xl:grid-cols-1">
-            <div className="rounded-[1.4rem] border border-white/10 bg-white/6 p-4">
+            <div className="rounded-xl border border-white/10 bg-white/6 p-4">
               <p className="text-xs uppercase tracking-[0.24em] text-white/48">
                 Score
               </p>
@@ -580,7 +580,7 @@ export function CaveDiverGame() {
               </p>
             </div>
 
-            <div className="rounded-[1.4rem] border border-white/10 bg-white/6 p-4">
+            <div className="rounded-xl border border-white/10 bg-white/6 p-4">
               <p className="text-xs uppercase tracking-[0.24em] text-white/48">
                 Best run
               </p>
@@ -589,7 +589,7 @@ export function CaveDiverGame() {
               </p>
             </div>
 
-            <div className="rounded-[1.4rem] border border-white/10 bg-white/6 p-4">
+            <div className="rounded-xl border border-white/10 bg-white/6 p-4">
               <p className="text-xs uppercase tracking-[0.24em] text-white/48">
                 Branches open
               </p>
@@ -603,7 +603,7 @@ export function CaveDiverGame() {
           </div>
         </div>
 
-        <div className={`mt-4 rounded-[1.4rem] border p-4 ${messageClassName}`}>
+        <div className={`mt-4 rounded-xl border p-4 ${messageClassName}`}>
           <p className="text-xs uppercase tracking-[0.26em] text-white/55">
             {message.tone === "danger"
               ? "Dive ended"
@@ -619,7 +619,7 @@ export function CaveDiverGame() {
           </p>
         </div>
 
-        <div className="mt-4 rounded-[1.4rem] border border-white/10 bg-white/6 p-4 text-sm leading-7 text-white/72">
+        <div className="mt-4 rounded-xl border border-white/10 bg-white/6 p-4 text-sm leading-7 text-white/72">
           Hidden hazards in the pool: squeezes, silt blooms, side current,
           rockfall, and blind drops. Deeper chambers add more branches, not more
           certainty.
@@ -627,7 +627,7 @@ export function CaveDiverGame() {
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <div className="inline-flex items-center gap-2 rounded-full border border-base-300/15 bg-white/55 px-4 py-2 text-sm text-base-content/72">
+        <div className="inline-flex items-center gap-2 rounded-full border border-base-content/15 bg-surface/55 px-4 py-2 text-sm text-base-content/72">
           <Trophy className="size-4 text-secondary" />
           Every cleared chamber pays more than the last. The only real strategy
           is deciding when to risk one more blind pick.

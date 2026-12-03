@@ -7,102 +7,100 @@ export function SiteFooter() {
   const socialLinks = getSocialLinks();
 
   return (
-    <footer className="mt-20 hidden border-t border-base-300/20 bg-neutral text-neutral-content lg:block">
-      <div className="page-shell grid gap-10 py-14 md:grid-cols-3">
+    <footer className="mt-24 hidden border-t border-base-content/8 bg-base-200/60 lg:block">
+      <div className="page-shell grid gap-12 py-14 md:grid-cols-[minmax(0,2fr)_1fr_1fr]">
         <div className="space-y-4">
-          <div className="flex items-center gap-3">
-            <span className="relative block size-14 overflow-hidden rounded-2xl border border-white/10 bg-white/5">
+          <div className="flex items-center gap-2.5">
+            <span className="relative block size-8 overflow-hidden rounded-lg ring-1 ring-base-content/10">
               <Image
                 src={siteConfig.logoPath}
-                alt={`${siteConfig.name} logo`}
+                alt=""
                 fill
-                sizes="56px"
+                sizes="32px"
                 className="object-cover"
               />
             </span>
-            <div>
-              <p className="display-font text-2xl font-semibold">
-                {siteConfig.name}
-              </p>
-              <p className="text-sm text-neutral-content/70">
-                Games and stories with teeth.
-              </p>
-            </div>
+            <p className="font-semibold tracking-tight">{siteConfig.name}</p>
           </div>
-          <p className="max-w-sm text-sm leading-7 text-neutral-content/80">
-            A home for browser games, build notes, puzzle experiments, and
-            content designed to rank cleanly.
+          <p className="max-w-sm text-sm leading-6 text-base-content/65">
+            Free browser games, daily puzzles and real leaderboards, plus
+            writing about games and the tech behind them.
           </p>
-          <div className="flex flex-wrap gap-3 text-sm text-neutral-content/75">
-            <a
-              href={`mailto:${siteConfig.contactEmail}`}
-              className="glass-strip inline-flex items-center gap-2 rounded-full px-3 py-2 hover:text-neutral-content"
-            >
-              <Mail className="size-4" />
-              {siteConfig.contactEmail}
-            </a>
-          </div>
+          <a
+            href={`mailto:${siteConfig.contactEmail}`}
+            className="inline-flex items-center gap-2 text-sm text-base-content/65 hover:text-base-content"
+          >
+            <Mail className="size-4" />
+            {siteConfig.contactEmail}
+          </a>
         </div>
 
         <div>
-          <p className="mb-4 text-sm font-semibold uppercase tracking-[0.22em] text-neutral-content/65">
+          <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-base-content/50">
             Explore
           </p>
-          <div className="grid gap-3 text-sm">
+          <ul className="grid gap-2.5 text-sm">
             {footerLinks.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="w-fit text-neutral-content/80 hover:text-neutral-content"
-              >
-                {item.label}
-              </Link>
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className="text-base-content/70 hover:text-base-content"
+                >
+                  {item.label}
+                </Link>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
 
         <div>
-          <p className="mb-4 text-sm font-semibold uppercase tracking-[0.22em] text-neutral-content/65">
-            Social
+          <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-base-content/50">
+            Follow
           </p>
-          {socialLinks.length > 0 && (
-            <div className="grid gap-3 text-sm">
-              {socialLinks.map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="w-fit text-neutral-content/80 hover:text-neutral-content"
-                >
-                  <Image
-                    src={item.icon}
-                    alt={`${item.label} icon`}
-                    width={16}
-                    height={16}
-                  />
-                </a>
-              ))}
-            </div>
-          )}
-          <div className="mt-4 space-y-3 text-sm text-neutral-content/75">
+          <div className="space-y-4">
+            {socialLinks.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {socialLinks.map((item) => (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={item.label}
+                    className="inline-flex size-9 items-center justify-center rounded-lg border border-base-content/10 bg-surface hover:border-base-content/20"
+                  >
+                    <Image
+                      src={item.icon}
+                      alt=""
+                      width={16}
+                      height={16}
+                      // The X mark is a light glyph; darken it on the light theme.
+                      className={item.label === "X" ? "invert dark:invert-0" : undefined}
+                    />
+                  </a>
+                ))}
+              </div>
+            )}
             <Link
               href="/rss.xml"
-              target='_blank'
+              target="_blank"
               type="application/rss+xml"
               aria-label="RSS feed for all blog posts"
-              className="inline-flex items-center gap-2 rounded-full border border-white/12 px-3 py-2 hover:text-neutral-content"
+              className="inline-flex items-center gap-2 text-sm text-base-content/70 hover:text-base-content"
             >
               <Rss className="size-4" />
-              All Blog Posts
+              RSS feed
             </Link>
           </div>
         </div>
       </div>
 
-      <div className="border-t border-white/8 py-4 text-sm text-neutral-content/60">
-        <div className="page-shell flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 {siteConfig.name}. All rights reserved.</p>
+      <div className="border-t border-base-content/8 py-5 text-sm text-base-content/50">
+        <div className="page-shell">
+          <p>
+            © {new Date().getFullYear()} {siteConfig.name}. All rights
+            reserved.
+          </p>
         </div>
       </div>
     </footer>

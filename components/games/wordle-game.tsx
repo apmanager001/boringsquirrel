@@ -55,10 +55,10 @@ function getWordleKeyClassName(state?: "correct" | "present" | "absent") {
   }
 
   if (state === "absent") {
-    return "border-base-300/18 bg-base-300/25 text-base-content/68";
+    return "border-base-content/18 bg-base-300/25 text-base-content/68";
   }
 
-  return "border-base-300/20 bg-base-100/80 text-base-content hover:bg-base-100";
+  return "border-base-content/20 bg-base-100/80 text-base-content hover:bg-base-100";
 }
 
 function getWordleCellClassName(state?: "correct" | "present" | "absent") {
@@ -71,10 +71,10 @@ function getWordleCellClassName(state?: "correct" | "present" | "absent") {
   }
 
   if (state === "absent") {
-    return "border-base-300/18 bg-base-300/16 text-base-content/65";
+    return "border-base-content/18 bg-base-300/16 text-base-content/65";
   }
 
-  return "border-base-300/20 bg-base-100/70 text-base-content";
+  return "border-base-content/20 bg-base-100/70 text-base-content";
 }
 
 export function WordleGame({
@@ -376,7 +376,7 @@ export function WordleGame({
   }, [isOpen, openInfoDrawer]);
 
   return (
-    <div className="card-surface rounded-4xl p-4 sm:p-6">
+    <div className="card-surface rounded-2xl p-4 sm:p-6">
       <GameOverModal
         isComplete={status === "won" || status === "lost"}
         completionKey={runId}
@@ -423,7 +423,7 @@ export function WordleGame({
               <button
                 type="button"
                 onClick={handleSubmitGuess}
-                className="btn btn-primary rounded-full"
+                className="btn btn-primary"
                 disabled={status !== "playing"}
               >
                 <Keyboard className="size-4" />
@@ -432,7 +432,7 @@ export function WordleGame({
               <button
                 type="button"
                 onClick={resetGame}
-                className="btn btn-secondary rounded-full"
+                className="btn btn-secondary"
               >
                 <RefreshCcw className="size-4" />
                 {isPending
@@ -447,7 +447,7 @@ export function WordleGame({
           </div>
 
           <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
-            <div className="rounded-[1.75rem] border border-base-300/15 bg-base-100/55 p-4">
+            <div className="rounded-2xl border border-base-content/15 bg-base-100/55 p-4">
               <div className="mx-auto grid max-w-xl gap-2">
                 {Array.from({ length: WORDLE_MAX_GUESSES }, (_, rowIndex) => {
                   const guess = guesses[rowIndex];
@@ -470,14 +470,14 @@ export function WordleGame({
                       {rowLetters.map((letter, letterIndex) => (
                         <div
                           key={`${rowIndex}-${letterIndex}`}
-                          className={`flex aspect-square items-center justify-center rounded-[1.1rem] border text-xl font-semibold uppercase tracking-[0.12em] sm:text-2xl ${
+                          className={`flex aspect-square items-center justify-center rounded-xl border text-xl font-semibold uppercase tracking-[0.12em] sm:text-2xl ${
                             guess
                               ? getWordleCellClassName(
                                   guess.states[letterIndex],
                                 )
                               : isActiveRow
                                 ? "border-primary/24 bg-primary/10 text-base-content"
-                                : "border-dashed border-base-300/18 bg-white/35 text-base-content/30"
+                                : "border-dashed border-base-content/18 bg-surface/35 text-base-content/30"
                           }`}
                         >
                           {letter}
@@ -524,7 +524,7 @@ export function WordleGame({
                     type="button"
                     onClick={handleBackspace}
                     disabled={status !== "playing"}
-                    className="btn h-11 rounded-2xl border border-base-300/20 bg-base-100/75 px-5 hover:bg-base-100"
+                    className="btn h-11 rounded-2xl border border-base-content/20 bg-base-100/75 px-5 hover:bg-base-100"
                   >
                     <Delete className="size-4" />
                     Delete
@@ -533,7 +533,7 @@ export function WordleGame({
               </div>
             </div>
 
-            <div className="hidden sm:block rounded-[1.6rem] border border-base-300/15 bg-white/40 p-5">
+            <div className="hidden sm:block rounded-2xl border border-base-content/15 bg-surface/40 p-5">
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <p className="section-kicker before:w-4">Run status</p>
@@ -549,12 +549,12 @@ export function WordleGame({
               </p>
 
               {feedback ? (
-                <div className="mt-4 rounded-[1.2rem] border border-base-300/15 bg-base-100/75 px-4 py-3 text-sm leading-7 text-base-content/75">
+                <div className="mt-4 rounded-xl border border-base-content/15 bg-base-100/75 px-4 py-3 text-sm leading-7 text-base-content/75">
                   {feedback}
                 </div>
               ) : null}
 
-              <div className="mt-4 rounded-[1.2rem] bg-base-100/72 p-4 text-sm leading-7 text-base-content/72">
+              <div className="mt-4 rounded-xl bg-base-100/72 p-4 text-sm leading-7 text-base-content/72">
                 <p className="text-xs uppercase tracking-[0.3em] text-base-content/42">
                   Scoring note
                 </p>

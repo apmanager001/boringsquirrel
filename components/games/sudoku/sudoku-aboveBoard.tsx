@@ -59,17 +59,17 @@ function SudokuAboveBoard({
     );
 
   const containerClassName = compact
-    ? "rounded-[1.35rem] border border-base-300/15 bg-white/50 p-4"
-    : "rounded-[1.6rem] border border-base-300/15 bg-white/40 p-5";
+    ? "rounded-xl border border-base-content/15 bg-surface/50 p-4"
+    : "rounded-2xl border border-base-content/15 bg-surface/40 p-5";
   const gridClassName = compact
     ? "grid gap-4"
     : "grid gap-4 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1fr)_minmax(13rem,0.7fr)] lg:items-start";
   const statusSectionClassName = compact
-    ? "min-w-0 border-t border-base-300/15 pt-4"
-    : "min-w-0 border-t border-base-300/15 pt-4 lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0";
+    ? "min-w-0 border-t border-base-content/15 pt-4"
+    : "min-w-0 border-t border-base-content/15 pt-4 lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0";
   const hintSectionClassName = compact
-    ? "flex flex-col gap-2 border-t border-base-300/15 pt-4"
-    : "flex h-full flex-col items-start justify-center gap-2 border-t border-base-300/15 pt-4 lg:items-end lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0";
+    ? "flex flex-col gap-2 border-t border-base-content/15 pt-4"
+    : "flex h-full flex-col items-start justify-center gap-2 border-t border-base-content/15 pt-4 lg:items-end lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0";
   const hintTextClassName = compact
     ? "max-w-full rounded-2xl bg-base-100/75 px-3 py-2 text-xs font-medium leading-5 text-base-content/72"
     : "max-w-full rounded-2xl bg-base-100/75 px-3 py-2 text-xs font-medium leading-5 text-base-content/72 sm:text-sm lg:max-w-xs";

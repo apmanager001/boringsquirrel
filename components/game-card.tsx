@@ -9,9 +9,9 @@ type GameCardProps = {
 
 export function GameCard({ game }: GameCardProps) {
   return (
-    <article className="card-surface group flex h-full flex-col overflow-hidden rounded-3xl">
+    <article className="card-surface card-interactive group flex h-full flex-col overflow-hidden rounded-2xl">
       <Link href={`/games/${game.slug}`} className="flex h-full flex-col">
-        <div className="relative aspect-16/10 overflow-hidden border-b border-base-300/15 bg-base-200/15">
+        <div className="relative aspect-16/10 overflow-hidden border-b border-base-content/15 bg-base-200/15">
           <Image
             src={game.heroImage}
             alt={game.name}
@@ -19,7 +19,7 @@ export function GameCard({ game }: GameCardProps) {
             sizes="(max-width: 768px) 100vw, 33vw"
             className="object-cover transition duration-500 group-hover:scale-[1.04]"
           />
-          <div className="absolute right-4 top-4 rounded-full bg-base-100/80 px-3 py-1 text-xs font-semibold uppercase tracking-[0.22em] text-base-content">
+          <div className="absolute right-4 top-4 rounded-full bg-base-100/80 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-base-content">
             {game.status}
           </div>
         </div>

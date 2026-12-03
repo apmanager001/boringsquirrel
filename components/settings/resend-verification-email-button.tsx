@@ -46,7 +46,7 @@ export function ResendVerificationEmailButton({
         type="button"
         onClick={handleResend}
         disabled={pending}
-        className="btn btn-ghost rounded-full border border-base-300/20 bg-white/35"
+        className="btn btn-ghost border border-base-content/20 bg-surface/35"
       >
         {pending ? (
           <LoaderCircle className="size-4 animate-spin" />

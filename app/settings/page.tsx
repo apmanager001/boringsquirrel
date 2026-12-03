@@ -75,7 +75,7 @@ export default async function SettingsPage() {
       </section>
 
       <section className="mt-10 grid gap-6 lg:grid-cols-2">
-        <div className="card-surface rounded-[1.6rem] p-6">
+        <div className="card-surface rounded-2xl p-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <UserRound className="size-5 text-primary" />
@@ -93,7 +93,7 @@ export default async function SettingsPage() {
                   alt="User avatar"
                   width={48}
                   height={48}
-                  className="rounded-full border border-base-300/20 bg-white/50 object-cover"
+                  className="rounded-full border border-base-content/20 bg-surface/50 object-cover"
                 />
               )}
               <span className="text-xs">View public profile</span>
@@ -101,7 +101,7 @@ export default async function SettingsPage() {
           </div>
           <ProfileUsernameForm username={username} displayName={displayName} />
         </div>
-        <div className="card-surface rounded-[1.6rem] p-6">
+        <div className="card-surface rounded-2xl p-6">
           <div className="flex items-center gap-3">
             <MailCheck className="size-5 text-accent" />
             <h2 className="display-font text-2xl font-semibold">
@@ -130,7 +130,7 @@ export default async function SettingsPage() {
             </>
           ) : null}
         </div>
-        <div className="card-surface rounded-[1.6rem] p-6 lg:col-span-2">
+        <div className="card-surface rounded-2xl p-6 lg:col-span-2">
           <div className="flex items-center gap-3">
             <BellDot className="size-5 text-secondary" />
             <h2 className="display-font text-2xl font-semibold">
@@ -151,7 +151,7 @@ export default async function SettingsPage() {
           twitchHandle={socialLinks.twitchHandle}
         />
         {likedPostCount > 0 && (
-          <div className="card-surface rounded-[1.8rem] p-6">
+          <div className="card-surface rounded-2xl p-6">
             <div className="flex items-center gap-3">
               <Heart className="size-5 text-accent" />
               <h2 className="display-font text-2xl font-semibold">

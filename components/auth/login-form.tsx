@@ -158,7 +158,7 @@ export function LoginForm({
   }
 
   return (
-    <div className="card-surface rounded-4xl p-6 sm:p-8">
+    <div className="card-surface rounded-2xl p-6 sm:p-8">
       <div className="space-y-2">
         <p className="section-kicker before:w-6">Sign in</p>
         <h2 className="display-font text-3xl font-semibold">
@@ -170,7 +170,7 @@ export function LoginForm({
       </div>
 
       {!authEnabled ? (
-        <div className="mt-5 rounded-[1.4rem] bg-warning/80 px-4 py-3 text-sm leading-7 text-warning-content">
+        <div className="mt-5 rounded-xl bg-warning/80 px-4 py-3 text-sm leading-7 text-warning-content">
           We are having server issues. Please try signing in again later. If the
           problem persists, contact support.
         </div>
@@ -185,7 +185,7 @@ export function LoginForm({
             id="username"
             value={identifier}
             onChange={(event) => setIdentifier(event.target.value)}
-            className="input w-full rounded-2xl border border-base-300/20 bg-white/60"
+            className="input w-full rounded-2xl border border-base-content/20 bg-surface/60"
             placeholder="you@example.com or squirrelsam"
             autoComplete="username"
           />
@@ -214,7 +214,7 @@ export function LoginForm({
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             type="password"
-            className="input w-full rounded-2xl border border-base-300/20 bg-white/60"
+            className="input w-full rounded-2xl border border-base-content/20 bg-surface/60"
             placeholder="Your password"
             autoComplete="current-password"
           />
@@ -228,13 +228,13 @@ export function LoginForm({
             checked={rememberMe}
             onChange={(event) => setRememberMe(event.target.checked)}
             type="checkbox"
-            className="checkbox checkbox-sm border-base-300/30"
+            className="checkbox checkbox-sm border-base-content/30"
           />
           Keep me signed in on this device.
         </label>
 
         {message ? (
-          <div className="rounded-[1.4rem] bg-base-200/15 px-4 py-3 text-sm leading-7 text-base-content/80">
+          <div className="rounded-xl bg-base-200/15 px-4 py-3 text-sm leading-7 text-base-content/80">
             {message}
           </div>
         ) : null}
@@ -243,7 +243,7 @@ export function LoginForm({
           <button
             type="submit"
             disabled={pending || !authEnabled}
-            className="btn btn-primary rounded-full"
+            className="btn btn-primary"
           >
             {pending ? (
               <LoaderCircle className="size-4 animate-spin" />
@@ -269,7 +269,7 @@ export function LoginForm({
           type="button"
           onClick={handleResendVerification}
           disabled={resending}
-          className="btn btn-ghost mt-4 rounded-full border border-base-300/20 bg-white/35"
+          className="btn btn-ghost mt-4 border border-base-content/20 bg-surface/35"
         >
           <MailWarning className="size-4" />
           {resending ? "Sending email..." : "Resend verification email"}

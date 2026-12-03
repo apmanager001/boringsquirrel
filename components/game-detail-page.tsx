@@ -39,8 +39,8 @@ export function GameDetailPage({ game }: GameDetailPageProps) {
             </div>
           </div>
 
-          <div className="card-surface relative overflow-hidden rounded-[2rem] p-3">
-            <div className="relative aspect-[16/10] overflow-hidden rounded-[1.4rem]">
+          <div className="card-surface relative overflow-hidden rounded-2xl p-3">
+            <div className="relative aspect-[16/10] overflow-hidden rounded-xl">
               <Image
                 src={game.heroImage}
                 alt={game.name}
@@ -52,7 +52,7 @@ export function GameDetailPage({ game }: GameDetailPageProps) {
           </div>
 
           <section className="grid gap-6 md:grid-cols-2">
-            <div className="card-surface rounded-[1.6rem] p-6">
+            <div className="card-surface rounded-2xl p-6">
               <h2 className="display-font text-2xl font-semibold">
                 What’s planned
               </h2>
@@ -66,7 +66,7 @@ export function GameDetailPage({ game }: GameDetailPageProps) {
               </ul>
             </div>
 
-            <div className="card-surface rounded-[1.6rem] p-6">
+            <div className="card-surface rounded-2xl p-6">
               <h2 className="display-font text-2xl font-semibold">
                 Score model
               </h2>
@@ -87,7 +87,7 @@ export function GameDetailPage({ game }: GameDetailPageProps) {
           </section>
         </div>
 
-        <aside className="card-surface rounded-[1.8rem] p-6 lg:sticky lg:top-28">
+        <aside className="card-surface rounded-2xl p-6 lg:sticky lg:top-28">
           <p className="section-kicker before:w-6">Launch note</p>
           <h2 className="display-font mt-4 text-3xl font-semibold">
             Coming soon
@@ -102,7 +102,7 @@ export function GameDetailPage({ game }: GameDetailPageProps) {
             {game.keywords.slice(0, 5).map((keyword) => (
               <span
                 key={keyword}
-                className="rounded-full border border-base-300/20 bg-white/35 px-3 py-1 text-xs font-medium text-base-content/70"
+                className="rounded-full border border-base-content/20 bg-surface/35 px-3 py-1 text-xs font-medium text-base-content/70"
               >
                 {keyword}
               </span>

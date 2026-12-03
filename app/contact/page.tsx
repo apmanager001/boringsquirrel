@@ -30,7 +30,7 @@ export default function ContactPage() {
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-28">
-          <div className="card-surface rounded-[1.6rem] p-5">
+          <div className="card-surface rounded-2xl p-5">
             <p className="section-kicker before:w-6">Email</p>
             <div className="mt-4 space-y-3 text-sm leading-7 text-base-content/78">
               <p className="inline-flex items-center gap-2 font-semibold text-base-content/85">
@@ -40,7 +40,7 @@ export default function ContactPage() {
             </div>
           </div>
 
-          {/* <div className="card-surface rounded-[1.6rem] p-5 text-sm leading-7 text-base-content/78">
+          {/* <div className="card-surface rounded-2xl p-5 text-sm leading-7 text-base-content/78">
             <p className="section-kicker before:w-6">What happens</p>
             <p className="mt-4">
               Contact submissions are stored for admin review in the site inbox,

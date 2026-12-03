@@ -20,8 +20,8 @@ function GameScores({
   compact = false,
 }: GameScoresProps) {
   const cardClassName = compact
-    ? "rounded-[1.35rem] border border-primary/15 bg-white/50 p-4"
-    : "rounded-[1.6rem] border border-base-300/15 bg-white/40 p-5";
+    ? "rounded-xl border border-primary/15 bg-surface/50 p-4"
+    : "rounded-2xl border border-base-content/15 bg-surface/40 p-5";
   const iconClassName = compact ? "size-6 text-primary" : "size-7 text-primary";
   const scoreClassName = compact
     ? "display-font mt-2 text-4xl font-semibold text-base-content"
@@ -31,7 +31,7 @@ function GameScores({
     : "mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-2";
   const statCardClassName = compact
     ? "rounded-[1rem] bg-base-100/80 p-3"
-    : "rounded-[1.2rem] bg-base-100/70 p-4";
+    : "rounded-xl bg-base-100/70 p-4";
   const statLabelClassName = compact
     ? "text-[0.65rem] uppercase tracking-[0.26em] text-base-content/45"
     : "text-xs uppercase tracking-[0.3em] text-base-content/45";

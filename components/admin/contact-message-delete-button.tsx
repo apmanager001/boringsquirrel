@@ -17,7 +17,7 @@ export function ContactMessageDeleteButton() {
       type="submit"
       disabled={pending}
       onClick={handleClick}
-      className="btn btn-error rounded-full px-5"
+      className="btn btn-error px-5"
     >
       <Trash2 className="size-4" />
       {pending ? "Deleting..." : "Delete"}

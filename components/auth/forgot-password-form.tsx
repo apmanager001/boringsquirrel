@@ -95,7 +95,7 @@ export function ForgotPasswordForm({
   }
 
   return (
-    <div className="card-surface rounded-4xl p-6 sm:p-8">
+    <div className="card-surface rounded-2xl p-6 sm:p-8">
       <div className="space-y-2">
         <p className="section-kicker before:w-6">Reset password</p>
         <h2 className="display-font text-3xl font-semibold">
@@ -107,7 +107,7 @@ export function ForgotPasswordForm({
       </div>
 
       {!authEnabled || !mailEnabled ? (
-        <div className="mt-5 rounded-[1.4rem] bg-warning/80 px-4 py-3 text-sm leading-7 text-warning-content">
+        <div className="mt-5 rounded-xl bg-warning/80 px-4 py-3 text-sm leading-7 text-warning-content">
           {!authEnabled
             ? "Authentication is not configured in this environment yet."
             : "Password reset email delivery is not configured right now."}
@@ -123,7 +123,7 @@ export function ForgotPasswordForm({
             id="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="input w-full rounded-2xl border border-base-300/20 bg-white/60"
+            className="input w-full rounded-2xl border border-base-content/20 bg-surface/60"
             placeholder="you@example.com"
             autoComplete="email"
           />
@@ -134,7 +134,7 @@ export function ForgotPasswordForm({
 
         {message ? (
           <div
-            className={`rounded-[1.4rem] px-4 py-3 text-sm leading-7 ${
+            className={`rounded-xl px-4 py-3 text-sm leading-7 ${
               success
                 ? "bg-success/15 text-success"
                 : "bg-base-200/15 text-base-content/80"
@@ -148,7 +148,7 @@ export function ForgotPasswordForm({
           <button
             type="submit"
             disabled={pending || !authEnabled || !mailEnabled}
-            className="btn btn-primary rounded-full"
+            className="btn btn-primary"
           >
             {pending ? (
               <LoaderCircle className="size-4 animate-spin" />
@@ -159,7 +159,7 @@ export function ForgotPasswordForm({
           </button>
           <Link
             href={loginHref}
-            className="btn btn-ghost rounded-full border border-base-300/20 bg-white/35"
+            className="btn btn-ghost border border-base-content/20 bg-surface/35"
           >
             Back to login
           </Link>

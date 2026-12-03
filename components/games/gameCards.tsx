@@ -31,7 +31,7 @@ function GameCards({ items, className }: GameCardsProps) {
         }) => (
           <div
             key={id}
-            className="card-surface grid sm:grid-cols-3 items-start rounded-xl sm:block sm:rounded-3xl p-5"
+            className="card-surface grid sm:grid-cols-3 items-start rounded-xl sm:block sm:rounded-2xl p-5"
           >
             <div className="flex items-center gap-3">
               <Icon

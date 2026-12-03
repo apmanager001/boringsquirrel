@@ -13,7 +13,7 @@ import { ArrowUpRight, Clock3, Flame, Nut } from "lucide-react";
 export const metadata = buildMetadata({
   title: "Blog",
   description:
-    "Read the most popular and most recent posts from Boring Squirrel, all driven by MDX frontmatter and clean metadata.",
+    "Posts about game design, puzzles, browser games and the tech behind them, from the team at Boring Squirrel.",
   path: "/blog",
   keywords: [
     "game development blog",
@@ -49,14 +49,14 @@ export default async function BlogPage() {
           </div>
         </div>
         <div className="space-y-4 lg:sticky lg:top-28">
-          <aside className="card-surface rounded-[1.6rem] p-6">
+          <aside className="card-surface rounded-2xl p-6">
             <p className="section-kicker before:w-6">Categories</p>
             <div className="mt-5 flex flex-wrap gap-2">
               {categories.map((category) => (
                 <Link
                   key={category.slug}
                   href={getBlogCategoryPath(category.name)}
-                  className="badge badge-primary hover:badge-secondary font-medium text-white"
+                  className="badge badge-primary hover:badge-secondary font-medium"
                 >
                   {category.name}
                 </Link>
@@ -65,7 +65,7 @@ export default async function BlogPage() {
             <div className="mt-5 space-y-3">
               <Link
                 href={getBlogArchivePath("popular")}
-                className="group flex items-center justify-between gap-4 rounded-[1.35rem] border border-base-300/20 bg-white/35 px-4 py-4 transition hover:-translate-y-0.5 hover:border-base-300/35 hover:bg-white/55"
+                className="group flex items-center justify-between gap-4 rounded-xl border border-base-content/20 bg-surface/35 px-4 py-4 transition hover:-translate-y-0.5 hover:border-base-content/35 hover:bg-surface/55"
               >
                 <div className="flex items-start gap-3">
                   <span className="mt-0.5 inline-flex rounded-full bg-primary/14 p-2 text-primary">
@@ -84,7 +84,7 @@ export default async function BlogPage() {
               </Link>
               <Link
                 href={getBlogArchivePath("recent")}
-                className="group flex items-center justify-between gap-4 rounded-[1.35rem] border border-base-300/20 bg-white/35 px-4 py-4 transition hover:-translate-y-0.5 hover:border-base-300/35 hover:bg-white/55"
+                className="group flex items-center justify-between gap-4 rounded-xl border border-base-content/20 bg-surface/35 px-4 py-4 transition hover:-translate-y-0.5 hover:border-base-content/35 hover:bg-surface/55"
               >
                 <div className="flex items-start gap-3">
                   <span className="mt-0.5 inline-flex rounded-full bg-secondary/16 p-2 text-secondary">

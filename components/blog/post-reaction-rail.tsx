@@ -154,10 +154,10 @@ export function PostReactionRail({
         type="button"
         onClick={handleLikeToggle}
         disabled={pending || loading || likeState.authState === "disabled"}
-        className={`btn w-full justify-between rounded-full ${
+        className={`btn w-full justify-between ${
           likeState.viewerHasLiked
             ? "btn-primary"
-            : "border border-base-300/25 bg-white/40 text-base-content hover:bg-white/55"
+            : "border border-base-content/25 bg-surface/40 text-base-content hover:bg-surface/55"
         }`}
       >
         <span className="inline-flex items-center gap-2">
@@ -174,7 +174,7 @@ export function PostReactionRail({
         </span>
         <span>{likeState.likeCount}</span>
       </button>
-      {/* <div className="rounded-[1.3rem] border border-base-300/20 bg-white/35 p-4 text-sm leading-7 text-base-content/78">
+      {/* <div className="rounded-xl border border-base-content/20 bg-surface/35 p-4 text-sm leading-7 text-base-content/78">
         <p className="inline-flex items-center gap-2 font-semibold text-base-content/85">
           <ShieldCheck className="size-4 text-accent" />
           Verified reaction rules

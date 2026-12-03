@@ -113,7 +113,7 @@ export default async function PublicProfilePage({
       </section>
 
       <section className="mt-10 grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="card-surface rounded-[1.8rem] p-6">
+        <div className="card-surface rounded-2xl p-6">
           <div className="flex items-center justify-between gap-4">
             <div>
               <p className="section-kicker before:w-6">Saved scores</p>
@@ -150,7 +150,7 @@ export default async function PublicProfilePage({
                   <Link
                     key={`${savedScore.gameSlug}-${savedScore.scoreKey}`}
                     href={gameHref}
-                    className="rounded-[1.4rem] border border-base-300/15 bg-white/45 p-4 transition hover:border-base-300/30 hover:bg-white/60"
+                    className="rounded-xl border border-base-content/15 bg-surface/45 p-4 transition hover:border-base-content/30 hover:bg-surface/60"
                   >
                     <p className="section-kicker before:w-5">{scoreLabel}</p>
                     <p className="display-font mt-3 text-4xl font-semibold text-base-content">
@@ -173,7 +173,7 @@ export default async function PublicProfilePage({
         </div>
 
         <div className="space-y-6">
-          <div className="card-surface rounded-[1.8rem] p-6">
+          <div className="card-surface rounded-2xl p-6">
             <div className="flex items-center gap-3">
               <BadgeCheck className="size-5 text-primary" />
               <h2 className="display-font text-2xl font-semibold">
@@ -211,7 +211,7 @@ export default async function PublicProfilePage({
           </div>
 
           {sharedAccounts.length > 0 ? (
-            <div className="card-surface rounded-[1.8rem] p-6">
+            <div className="card-surface rounded-2xl p-6">
               <p className="section-kicker before:w-6">Shared accounts</p>
               <p className="mt-4 text-sm leading-7 text-base-content/78">
                 Copy a screen name below and use it on the platform directly.
@@ -222,7 +222,7 @@ export default async function PublicProfilePage({
 
           <ProfileReportFlag userId={profile.userId} />
 
-          <div className="card-surface rounded-[1.8rem] p-6">
+          <div className="card-surface rounded-2xl p-6">
             <p className="section-kicker before:w-6">Next moves</p>
             <div className="mt-4 space-y-3 text-sm leading-7 text-base-content/78">
               <p>Jump into the games and try to beat the runs on this page.</p>
@@ -232,10 +232,10 @@ export default async function PublicProfilePage({
               </p>
             </div>
             <div className="mt-5 flex flex-wrap gap-3">
-              <Link href="/games" className="btn btn-primary rounded-full">
+              <Link href="/games" className="btn btn-primary">
                 Play games
               </Link>
-              <Link href="/settings" className="btn btn-secondary rounded-full">
+              <Link href="/settings" className="btn btn-secondary">
                 Account settings
               </Link>
             </div>

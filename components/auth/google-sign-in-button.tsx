@@ -38,10 +38,10 @@ export function GoogleSignInButton({
       type="button"
       onClick={handleClick}
       disabled={!enabled || pending}
-      className={`btn w-full rounded-full ${
+      className={`btn w-full ${
         variant === "solid"
           ? "btn-secondary"
-          : "border border-base-300/20 bg-white/45 text-base-content hover:bg-white/60"
+          : "border border-base-content/20 bg-surface/45 text-base-content hover:bg-surface/60"
       }`}
     >
       <Image

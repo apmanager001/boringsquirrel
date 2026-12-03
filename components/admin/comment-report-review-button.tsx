@@ -17,7 +17,7 @@ export function CommentReportReviewButton({
     <button
       type="submit"
       disabled={pending}
-      className={`btn rounded-full px-5 ${
+      className={`btn px-5 ${
         nextReadState === "reviewed" ? "btn-primary" : "btn-ghost"
       }`}
     >

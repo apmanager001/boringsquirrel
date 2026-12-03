@@ -14,6 +14,12 @@ import {
   loadPostComponent,
 } from "@/lib/blog";
 import { buildMetadata, formatDate, siteConfig } from "@/lib/site";
+import { JsonLd } from "@/components/json-ld";
+import {
+  blogPostingJsonLd,
+  breadcrumbJsonLd,
+  jsonLdGraph,
+} from "@/lib/structured-data";
 
 type BlogPostPageProps = {
   params: Promise<{ slug: string }>;
@@ -42,7 +48,7 @@ export async function generateMetadata({
     title: post.title,
     description: post.description,
     path: post.canonicalPath,
-    image: post.resolvedHeroImage ?? siteConfig.ogImage,
+    image: post.resolvedHeroImage,
     type: "article",
     publishedTime: post.date,
     modifiedTime: post.updated,
@@ -75,6 +81,17 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   return (
     <main className="page-shell py-14 sm:py-20">
       <PostViewTracker slug={slug} />
+      <JsonLd
+        data={jsonLdGraph(
+          blogPostingJsonLd(post),
+          breadcrumbJsonLd([
+            { name: "Home", path: "/" },
+            { name: "Blog", path: "/blog" },
+            { name: post.category, path: getBlogCategoryPath(post.category) },
+            { name: post.title, path: post.canonicalPath },
+          ]),
+        )}
+      />
 
       <article className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         <div className="space-y-8">
@@ -83,7 +100,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               <Link href={getBlogCategoryPath(post.category)}>
                 {post.category}
               </Link>
-              <span>{formatDate(post.date)}</span>
+              <time dateTime={post.date}>{formatDate(post.date)}</time>
               <span className="badge badge-sm badge-accent">
                 {post.readingTime} min read
               </span>
@@ -111,8 +128,8 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             </div>
           </header>
 
-          {/* <div className="card-surface overflow-hidden rounded-[2rem] p-3">
-            <div className="relative aspect-[16/9] overflow-hidden rounded-[1.4rem]">
+          {/* <div className="card-surface overflow-hidden rounded-2xl p-3">
+            <div className="relative aspect-[16/9] overflow-hidden rounded-xl">
               <Image
                 src={heroImage}
                 alt={post.title}
@@ -124,7 +141,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             </div>
           </div> */}
 
-          <div className="prose-squirrel card-surface rounded-4xl px-6 py-8 sm:px-8 sm:py-10">
+          <div className="prose-squirrel card-surface rounded-2xl px-6 py-8 sm:px-8 sm:py-10">
             <div className="relative aspect-video overflow-hidden rounded-2xl">
               <Image
                 src={heroImage}
@@ -137,7 +154,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             </div>
             <PostBody />
             {post.source.length > 0 && (
-              <div className="mt-10 border-t border-base-300/20 pt-6">
+              <div className="mt-10 border-t border-base-content/20 pt-6">
                 <div className="flex flex-col space-y--2 w-fit">
                   <span className="text-xs font-medium text-base-content/60">
                     Sources:
@@ -164,7 +181,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         </div>
 
         <div className="space-y-4 lg:sticky lg:top-28">
-          <aside className="card-surface rounded-[1.6rem] p-5 text-sm leading-7 text-base-content/78">
+          <aside className="card-surface rounded-2xl p-5 text-sm leading-7 text-base-content/78">
             <p className="section-kicker before:w-6">Post Info</p>
             <PostReactionRail
               slug={post.slug}
@@ -185,7 +202,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               </span>
             </div>
           </aside>
-          <aside className="card-surface rounded-[1.6rem] p-5 text-sm leading-7 text-base-content/78">
+          <aside className="card-surface rounded-2xl p-5 text-sm leading-7 text-base-content/78">
             <p className="section-kicker before:w-6">Popular Posts</p>
             <div className="mt-5 space-y-3">
               {sidebarPopularPosts.length === 0 ? (
@@ -195,7 +212,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                   <Link
                     key={popularPost.slug}
                     href={popularPost.canonicalPath}
-                    className="block rounded-2xl border border-base-300/20 bg-white/30 px-4 py-3 font-medium text-base-content/85 transition hover:bg-white/50 hover:text-base-content"
+                    className="block rounded-2xl border border-base-content/20 bg-surface/30 px-4 py-3 font-medium text-base-content/85 transition hover:bg-surface/50 hover:text-base-content"
                   >
                     {popularPost.title}
                   </Link>
@@ -203,14 +220,14 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               )}
             </div>
           </aside>
-          <aside className="card-surface rounded-[1.6rem] p-6 lg:sticky lg:top-28">
+          <aside className="card-surface rounded-2xl p-6 lg:sticky lg:top-28">
             <p className="section-kicker before:w-6">Find Posts By Category</p>
             <div className="mt-5 flex flex-wrap gap-2">
               {categories.map((category) => (
                 <Link
                   key={category}
                   href={getBlogCategoryPath(category)}
-                  className="badge badge-primary hover:badge-secondary font-medium text-white"
+                  className="badge badge-primary hover:badge-secondary font-medium"
                 >
                   {category}
                 </Link>

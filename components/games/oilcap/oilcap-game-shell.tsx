@@ -10,18 +10,11 @@ const OilcapGame = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="card-surface rounded-4xl p-4 sm:p-6">
-        <div className="flex min-h-[34rem] items-center justify-center rounded-[1.8rem] border border-base-300/15 bg-white/35 p-8 text-center">
-          <div className="max-w-md space-y-3">
-            <p className="section-kicker before:hidden">Loading run</p>
-            <h2 className="display-font text-3xl font-semibold">
-              Priming the pipeline
-            </h2>
-            <p className="text-sm leading-7 text-base-content/78">
-              Preparing a fresh delivery route and queue of random pipe pieces.
-            </p>
-          </div>
-        </div>
+      <div
+        className="card-surface flex min-h-[28rem] items-center justify-center rounded-2xl p-8 text-sm text-base-content/60"
+        role="status"
+      >
+        Loading Oilcap…
       </div>
     ),
   },

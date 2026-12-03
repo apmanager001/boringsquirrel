@@ -16,7 +16,7 @@ export function ContactMessageReviewButton({
     <button
       type="submit"
       disabled={pending}
-      className={`btn rounded-full px-5 ${
+      className={`btn px-5 ${
         nextReadState === "read" ? "btn-primary" : "btn-ghost"
       }`}
     >

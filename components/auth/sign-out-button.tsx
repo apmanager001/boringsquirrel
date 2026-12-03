@@ -22,7 +22,7 @@ export function SignOutButton() {
       type="button"
       onClick={handleSignOut}
       disabled={pending}
-      className="btn btn-accent rounded-full text-base-100"
+      className="btn btn-accent text-base-100"
     >
       <LogOut className="size-4" />
       {pending ? "Signing out..." : "Sign out"}

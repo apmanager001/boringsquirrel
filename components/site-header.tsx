@@ -1,56 +1,40 @@
 import Image from "next/image";
 import Link from "next/link";
-import { NotebookText } from "lucide-react";
 import { SessionCta } from "@/components/auth/session-cta";
+import { HeaderNav } from "@/components/header-nav";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { hasBetterAuthConfig } from "@/lib/env";
 import { primaryNav, siteConfig } from "@/lib/site";
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-50 hidden border-b border-base-300/20 bg-base-100/70 backdrop-blur-xl lg:block">
-      <div className="page-shell flex items-center justify-between gap-4 py-4">
-        <Link href="/" className="flex min-w-0 items-center gap-3">
-          <span className="relative block size-12 overflow-hidden rounded-2xl border border-base-300/30 bg-white/60 shadow-lg shadow-base-300/20">
+    <header className="sticky top-0 z-50 hidden border-b border-base-content/8 bg-base-100/85 backdrop-blur-lg lg:block">
+      <div className="page-shell flex h-16 items-center justify-between gap-6">
+        <Link
+          href="/"
+          className="flex shrink-0 items-center gap-2.5"
+          aria-label={`${siteConfig.name} home`}
+        >
+          <span className="relative block size-8 overflow-hidden rounded-lg ring-1 ring-base-content/10">
             <Image
               src={siteConfig.logoPath}
-              alt={`${siteConfig.name} logo`}
+              alt=""
               fill
-              sizes="48px"
+              sizes="32px"
               className="object-cover"
               priority
               loading="eager"
             />
           </span>
-          <span className="min-w-0">
-            <span className="display-font block truncate text-xl font-bold text-base-content">
-              {siteConfig.name}
-            </span>
-            <span className="block truncate text-sm text-base-content/70">
-              Playful games. Gaming Posts.
-            </span>
+          <span className="text-[0.95rem] font-semibold tracking-tight text-base-content">
+            {siteConfig.name}
           </span>
         </Link>
 
-        <nav className="flex items-center gap-2">
-          {primaryNav.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="rounded-full px-4 py-2 text-sm font-medium text-base-content/80 hover:bg-white/45 hover:text-base-content"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
+        <HeaderNav items={primaryNav} />
 
         <div className="flex items-center gap-2">
-          <Link
-            href="/blog/recent"
-            className="btn btn-ghost hidden rounded-full border border-base-300/25 bg-white/35 sm:inline-flex"
-          >
-            <NotebookText className="size-4" />
-            Latest Posts
-          </Link>
+          <ThemeToggle className="btn btn-ghost btn-sm btn-square text-base-content/70 hover:text-base-content" />
           <SessionCta authEnabled={hasBetterAuthConfig()} />
         </div>
       </div>

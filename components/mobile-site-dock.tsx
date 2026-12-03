@@ -4,8 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  ChevronRight,
   CircleUserRound,
-  ExternalLink,
   Gamepad2,
   House,
   LogOut,
@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { useEffect, useEffectEvent, useState, useTransition } from "react";
 import { useStableAuthSession } from "./auth/use-stable-auth-session";
+import { ThemeToggle } from "./theme-toggle";
 import { authClient, type AuthSession } from "@/lib/auth-client";
 
 type NavLink = {
@@ -95,17 +96,27 @@ function DockLink({
     <Link
       href={href}
       onClick={onClick}
-      className={`flex min-w-0 flex-col items-center gap-1 rounded-[1.35rem] px-2 py-2 text-[0.66rem] font-semibold uppercase tracking-[0.18em] ${
-        active
-          ? "bg-neutral text-neutral-content shadow-lg shadow-base-300/20"
-          : "text-base-content/76 hover:bg-white/60"
-      }`}
+      aria-current={active ? "page" : undefined}
+      className={dockItemClass(active)}
     >
       <Icon className="size-5 shrink-0" />
       <span className="truncate">{label}</span>
     </Link>
   );
 }
+
+function dockItemClass(active: boolean) {
+  return `flex min-w-0 flex-col items-center gap-1 rounded-xl px-2 py-1.5 text-[0.68rem] font-medium ${
+    active
+      ? "text-primary"
+      : "text-base-content/60 hover:text-base-content"
+  }`;
+}
+
+const drawerRowClass =
+  "flex items-center justify-between rounded-xl border px-4 py-3 text-sm font-medium transition";
+const drawerRowIdle =
+  "border-base-content/8 bg-base-100 text-base-content/80 hover:border-base-content/15 hover:text-base-content";
 
 function AuthenticatedMobileSiteDock(props: MobileSiteDockProps) {
   const { session, isPending } = useStableAuthSession();
@@ -189,38 +200,28 @@ function MobileSiteDockFrame({
         <button
           type="button"
           onClick={() => setDrawerOpen(false)}
-          className="fixed inset-0 z-40 bg-neutral/35 backdrop-blur-sm transition-opacity duration-200 lg:hidden"
+          className="fixed inset-0 z-40 bg-neutral/40 backdrop-blur-[2px] transition-opacity duration-200 lg:hidden"
           aria-label="Close menu"
         />
       ) : null}
 
       <div className="fixed inset-x-0 bottom-0 z-50 lg:hidden">
-        <div className="page-shell pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+        <div className="page-shell pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
           {drawerOpen ? (
-            <div className="mb-3 max-h-[70vh] overflow-y-auto rounded-4xl border border-white/10 bg-neutral/92 p-5 text-neutral-content shadow-[0_28px_80px_rgba(12,18,10,0.42)] backdrop-blur-2xl transition-all duration-200">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.28em] text-neutral-content/55">
-                    More links
-                  </p>
-                  <h2 className="display-font mt-2 text-2xl font-semibold">
-                    {siteName}
-                  </h2>
-                  <p className="mt-1 text-sm text-neutral-content/72">
-                    Check out your stash.
-                  </p>
-                </div>
+            <div className="card-surface mb-2 max-h-[70vh] overflow-y-auto rounded-2xl p-4 shadow-xl">
+              <div className="flex items-center justify-between gap-4">
+                <p className="font-semibold tracking-tight">{siteName}</p>
                 <button
                   type="button"
                   onClick={() => setDrawerOpen(false)}
-                  className="inline-flex size-11 items-center justify-center rounded-full border border-white/12 bg-white/6 text-neutral-content/78 hover:bg-white/12 hover:text-neutral-content"
+                  className="btn btn-ghost btn-sm btn-square"
                   aria-label="Close menu"
                 >
                   <X className="size-5" />
                 </button>
               </div>
 
-              <div className="mt-6 grid gap-3">
+              <div className="mt-4 grid gap-2">
                 {menuItems.map((item) => {
                   const Icon = getNavIcon(item.href);
 
@@ -229,19 +230,17 @@ function MobileSiteDockFrame({
                       key={item.href}
                       href={item.href}
                       onClick={() => setDrawerOpen(false)}
-                      className={`flex items-center justify-between rounded-[1.35rem] border px-4 py-3 text-sm font-medium transition ${
+                      className={`${drawerRowClass} ${
                         isActivePath(pathname, item.href)
-                          ? "border-white/16 bg-white/12 text-neutral-content"
-                          : "border-white/10 bg-white/4 text-neutral-content/82 hover:border-white/16 hover:bg-white/10 hover:text-neutral-content"
+                          ? "border-primary/30 bg-primary/8 text-base-content"
+                          : drawerRowIdle
                       }`}
                     >
                       <span className="inline-flex items-center gap-3">
                         <Icon className="size-4" />
                         {item.label}
                       </span>
-                      <span className="text-neutral-content/45">
-                        <ExternalLink className="size-4" />
-                      </span>
+                      <ChevronRight className="size-4 text-base-content/35" />
                     </Link>
                   );
                 })}
@@ -250,38 +249,40 @@ function MobileSiteDockFrame({
                     key="admin"
                     href="/admin"
                     onClick={() => setDrawerOpen(false)}
-                    className="flex items-center justify-between rounded-[1.35rem] border border-white/10 bg-white/4 px-4 py-3 text-sm font-medium text-neutral-content/82 transition hover:border-white/16 hover:bg-white/10 hover:text-neutral-content"
+                    className={`${drawerRowClass} ${drawerRowIdle}`}
                   >
                     <span className="inline-flex items-center gap-3">
                       <ShieldUser className="size-4" />
                       Admin
                     </span>
-                    <span className="text-neutral-content/45">
-                      <ExternalLink className="size-4" />
-                    </span>
+                    <ChevronRight className="size-4 text-base-content/35" />
                   </Link>
                 )}
+                <ThemeToggle
+                  showLabel
+                  className={`${drawerRowClass} ${drawerRowIdle} justify-start gap-3`}
+                />
               </div>
 
-              <div className="mt-6 rounded-[1.7rem] border border-white/10 bg-white/5 p-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.26em] text-neutral-content/55">
+              <div className="mt-4 border-t border-base-content/8 pt-4">
+                <p className="text-xs font-semibold uppercase tracking-wider text-base-content/50">
                   Account
                 </p>
-                <p className="mt-2 text-sm text-neutral-content/75">
+                <p className="mt-1.5 text-sm text-base-content/70">
                   {session?.user
                     ? `Signed in as ${userLabel}.`
                     : authEnabled
                       ? "Create an account to save scores and react to posts."
-                      : "Authentication links stay available here while env setup is still incomplete."}
+                      : "Accounts are not available yet."}
                 </p>
 
                 {session?.user ? (
-                  <div className="mt-4 grid gap-3">
+                  <div className="mt-3 grid gap-2">
                     {profileHref ? (
                       <Link
                         href={profileHref}
                         onClick={() => setDrawerOpen(false)}
-                        className="inline-flex items-center gap-3 rounded-[1.2rem] border border-white/10 bg-white/4 px-4 py-3 text-sm font-medium text-neutral-content/82 hover:border-white/16 hover:bg-white/10 hover:text-neutral-content"
+                        className={`${drawerRowClass} ${drawerRowIdle} justify-start gap-3`}
                       >
                         <CircleUserRound className="size-4" />
                         Your Profile
@@ -291,21 +292,21 @@ function MobileSiteDockFrame({
                       type="button"
                       onClick={handleSignOut}
                       disabled={signOutPending}
-                      className="inline-flex items-center gap-3 rounded-[1.2rem] border border-white/10 bg-white/4 px-4 py-3 text-left text-sm font-medium text-neutral-content/82 hover:border-white/16 hover:bg-white/10 hover:text-neutral-content disabled:cursor-not-allowed disabled:opacity-60"
+                      className={`${drawerRowClass} ${drawerRowIdle} justify-start gap-3 text-left disabled:cursor-not-allowed disabled:opacity-60`}
                     >
                       <LogOut className="size-4" />
                       {signOutPending ? "Signing out..." : "Sign out"}
                     </button>
                   </div>
                 ) : (
-                  <div className="mt-4 grid gap-3">
+                  <div className="mt-3 grid gap-2">
                     <Link
                       href="/register"
                       onClick={() => setDrawerOpen(false)}
-                      className="inline-flex items-center gap-3 rounded-[1.2rem] border border-white/10 bg-white/4 px-4 py-3 text-sm font-medium text-neutral-content/82 hover:border-white/16 hover:bg-white/10 hover:text-neutral-content"
+                      className="btn btn-primary"
                     >
                       <UserRoundPlus className="size-4" />
-                      Register
+                      Create an account
                     </Link>
                   </div>
                 )}
@@ -313,7 +314,10 @@ function MobileSiteDockFrame({
             </div>
           ) : null}
 
-          <div className="grid grid-cols-[1fr_1fr_auto_1fr_1fr] items-end gap-1 rounded-4xl border border-base-300/18 bg-white/74 p-2 shadow-[0_20px_55px_rgba(15,25,12,0.24)] backdrop-blur-2xl">
+          <nav
+            aria-label="Main"
+            className="grid grid-cols-[1fr_1fr_auto_1fr_1fr] items-center gap-1 rounded-2xl border border-base-content/10 bg-surface/90 p-1.5 shadow-lg shadow-black/5 backdrop-blur-xl"
+          >
             {dockItems.map((item) => (
               <DockLink
                 key={item.href}
@@ -326,26 +330,24 @@ function MobileSiteDockFrame({
 
             <Link
               href="/"
-              className="flex flex-col items-center gap-1 px-1 pb-1"
+              className="flex flex-col items-center px-2"
               aria-label={`${siteName} home`}
+              aria-current={isActivePath(pathname, "/") ? "page" : undefined}
             >
               <span
-                className={`relative flex size-14 items-center justify-center overflow-hidden rounded-[1.35rem] border shadow-lg transition ${
+                className={`relative flex size-11 items-center justify-center overflow-hidden rounded-xl ring-1 transition ${
                   isActivePath(pathname, "/")
-                    ? "border-base-300/30 bg-white"
-                    : "border-base-300/18 bg-white/82"
+                    ? "ring-2 ring-primary"
+                    : "ring-base-content/10"
                 }`}
               >
                 <Image
                   src={logoPath}
-                  alt={`${siteName} logo`}
+                  alt=""
                   fill
-                  sizes="56px"
+                  sizes="44px"
                   className="object-cover"
                 />
-              </span>
-              <span className="text-[0.66rem] font-semibold uppercase tracking-[0.18em] text-base-content/78">
-                Home
               </span>
             </Link>
 
@@ -361,16 +363,12 @@ function MobileSiteDockFrame({
               onClick={() => setDrawerOpen((open) => !open)}
               aria-expanded={drawerOpen}
               aria-label="Open menu"
-              className={`flex min-w-0 flex-col items-center gap-1 rounded-[1.35rem] px-2 py-2 text-[0.66rem] font-semibold uppercase tracking-[0.18em] ${
-                drawerOpen
-                  ? "bg-neutral text-neutral-content shadow-lg shadow-base-300/20"
-                  : "text-base-content/76 hover:bg-white/60"
-              }`}
+              className={dockItemClass(drawerOpen)}
             >
               <Menu className="size-5 shrink-0" />
               <span className="truncate">Menu</span>
             </button>
-          </div>
+          </nav>
         </div>
       </div>
     </>

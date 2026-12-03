@@ -30,7 +30,7 @@ export function ProfileSocialLinksForm({
   );
 
   return (
-    <form action={formAction} className="card-surface rounded-[1.8rem] p-6">
+    <form action={formAction} className="card-surface rounded-2xl p-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <p className="section-kicker before:w-6">Public accounts</p>
@@ -60,7 +60,7 @@ export function ProfileSocialLinksForm({
             name="steamHandle"
             type="text"
             defaultValue={steamHandle}
-            className="input w-full rounded-2xl border border-base-300/20 bg-white/60"
+            className="input w-full rounded-2xl border border-base-content/20 bg-surface/60"
             placeholder="boringsquirrel"
           />
           <span className="text-xs leading-6 text-base-content/55">
@@ -88,7 +88,7 @@ export function ProfileSocialLinksForm({
             name="discordHandle"
             type="text"
             defaultValue={discordHandle}
-            className="input w-full rounded-2xl border border-base-300/20 bg-white/60"
+            className="input w-full rounded-2xl border border-base-content/20 bg-surface/60"
             placeholder="boringsquirrel"
           />
           <span className="text-xs leading-6 text-base-content/55">
@@ -116,7 +116,7 @@ export function ProfileSocialLinksForm({
             name="xboxHandle"
             type="text"
             defaultValue={xboxHandle}
-            className="input w-full rounded-2xl border border-base-300/20 bg-white/60"
+            className="input w-full rounded-2xl border border-base-content/20 bg-surface/60"
             placeholder="Boring Squirrel"
           />
           <span className="text-xs leading-6 text-base-content/55">
@@ -144,7 +144,7 @@ export function ProfileSocialLinksForm({
             name="playstationHandle"
             type="text"
             defaultValue={playstationHandle}
-            className="input w-full rounded-2xl border border-base-300/20 bg-white/60"
+            className="input w-full rounded-2xl border border-base-content/20 bg-surface/60"
             placeholder="BoringSquirrel"
           />
           <span className="text-xs leading-6 text-base-content/55">
@@ -172,7 +172,7 @@ export function ProfileSocialLinksForm({
             name="twitchHandle"
             type="text"
             defaultValue={twitchHandle}
-            className="input w-full rounded-2xl border border-base-300/20 bg-white/60"
+            className="input w-full rounded-2xl border border-base-content/20 bg-surface/60"
             placeholder="boringsquirrel"
           />
           <span className="text-xs leading-6 text-base-content/55">
@@ -188,7 +188,7 @@ export function ProfileSocialLinksForm({
 
       {state.message ? (
         <div
-          className={`mt-5 rounded-[1.4rem] px-4 py-3 text-sm leading-7 ${
+          className={`mt-5 rounded-xl px-4 py-3 text-sm leading-7 ${
             state.status === "success"
               ? "bg-success/15 text-success"
               : "bg-error/15 text-error"
@@ -205,7 +205,7 @@ export function ProfileSocialLinksForm({
         <button
           type="submit"
           disabled={pending}
-          className="btn btn-primary rounded-full px-6"
+          className="btn btn-primary px-6"
         >
           <Save className="size-4" />
           {pending ? "Saving..." : "Save screen names"}

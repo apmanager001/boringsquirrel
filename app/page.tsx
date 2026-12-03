@@ -1,16 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowRight,
-  CalendarDays,
-  Gamepad2,
-  Rss,
-  Spotlight,
-} from "lucide-react";
-// import { GameCard } from "@/components/game-card";
+import { ArrowRight, CalendarDays, Trophy } from "lucide-react";
 import { GameTable } from "@/components/game-table";
 import { PostCard } from "@/components/post-card";
-import GameCards from "@/components/games/gameCards";
 import {
   buildGamePlayHref,
   createDailyScoreKey,
@@ -18,7 +9,6 @@ import {
   getCurrentDailyPuzzleDayKey,
 } from "@/lib/games/daily";
 import { getPopularPosts, getRecentPosts } from "@/lib/blog";
-// import { formatGameScoreDetails } from "@/lib/games/score-formatting";
 import {
   getGameLeaderboard,
   type SupportedScoreGameSlug,
@@ -28,7 +18,16 @@ import {
   getGameBySlug,
   isListedGame,
   listedGameCatalog,
+  siteConfig,
 } from "@/lib/site";
+import { JsonLd } from "@/components/json-ld";
+import {
+  gamesItemListJsonLd,
+  jsonLdGraph,
+  organizationJsonLd,
+  websiteJsonLd,
+} from "@/lib/structured-data";
+import type { ReactNode } from "react";
 
 const homepageLeaderboardGameSlugs: SupportedScoreGameSlug[] = [
   "sudoku",
@@ -51,19 +50,12 @@ type HomeDailySection = HomeLeaderboardSection & {
 };
 
 export const metadata = buildMetadata({
-  title: "Browser Games and Build Notes",
-  description:
-    "Boring Squirrel blends SEO-focused blog content with browser games you can play without signing in.",
+  title: "Boring Squirrel – Free Browser Games & Daily Puzzles",
+  absoluteTitle: true,
+  description: siteConfig.description,
   path: "/",
-  keywords: [
-    "browser games",
-    "indie web games",
-    "SEO blog",
-    "sudoku online",
-    "wordle",
-    "word search",
-    "puzzle build notes",
-  ],
+  image: false,
+  keywords: siteConfig.defaultKeywords,
 });
 
 export const dynamic = "force-dynamic";
@@ -121,369 +113,288 @@ export default async function Home() {
     (section): section is HomeDailySection => Boolean(section),
   );
 
-  const featureCards = [
-    {
-      id: "blog",
-      icon: Rss,
-      iconClassName: "text-primary",
-      title: "Blog",
-      description:
-        "Read about games, tech and everything interesting. Like posts you find interesting.",
-    },
-    {
-      id: "games",
-      icon: Gamepad2,
-      iconClassName: "text-accent",
-      title: "Games",
-      description:
-        "Play games for free, no account required. Play classic games and puzzles.",
-    },
-    {
-      id: "leaderboard",
-      icon: Spotlight,
-      iconClassName: "text-secondary",
-      title: "Leaderboard",
-      description:
-        "Verified accounts can now save best runs and climb the live game leaderboards.",
-    },
-  ];
-
   return (
     <main className="pb-16 sm:pb-24">
-      <section className="page-shell grid gap-10 py-14 sm:py-20 lg:grid-cols-[minmax(0,1fr)_30rem] lg:items-center">
-        <div className="space-y-8">
-          {/* <p className="section-kicker">Launch phase</p> */}
+      <JsonLd
+        data={jsonLdGraph(
+          organizationJsonLd(),
+          websiteJsonLd(),
+          gamesItemListJsonLd(listedGameCatalog),
+        )}
+      />
+      <section className="page-shell grid gap-10 pt-12 pb-16 sm:pt-20 lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-center lg:gap-16">
+        <div className="space-y-7">
+          <p className="inline-flex items-center gap-2 rounded-full border border-base-content/10 bg-surface px-3 py-1 text-xs font-medium text-base-content/70">
+            <span className="size-1.5 rounded-full bg-success" aria-hidden />
+            Free to play · No account needed
+          </p>
           <div className="space-y-5">
-            <h1 className="display-font max-w-4xl text-5xl font-bold leading-[0.95] text-base-content sm:text-6xl lg:text-7xl">
-              Welcome to Boring Squirrel
+            <h1 className="display-font max-w-3xl text-4xl font-bold leading-[1.05] text-base-content sm:text-5xl lg:text-6xl">
+              Small games, daily puzzles and{" "}
+              <span className="text-primary">real leaderboards.</span>
             </h1>
-            <p className="max-w-2xl text-lg leading-8 text-base-content/80 sm:text-xl">
-              Play small, strange, and satisfying games built right here, then
-              dive into posts about game design, media, and whatever else the
-              squirrel drags in.
+            <p className="max-w-xl text-lg leading-8 text-base-content/65">
+              Play quick browser games built right here, take on the same daily
+              puzzle as everyone else, and read about game design, media and
+              whatever else the squirrel drags in.
             </p>
           </div>
 
           <div className="flex flex-wrap gap-3">
-            <Link href="/games" className="btn btn-primary rounded-full px-6">
-              Explore games
+            <Link href="/games" className="btn btn-primary">
+              Browse games
               <ArrowRight className="size-4" />
             </Link>
-            <Link href="/blog" className="btn btn-secondary rounded-full px-6">
+            <Link
+              href="/blog"
+              className="btn btn-ghost border border-base-content/12 bg-surface"
+            >
               Read the blog
             </Link>
           </div>
-          <GameCards items={featureCards} />
-          {/* <div className="grid gap-4 sm:grid-cols-3">
-            <div className="card-surface rounded-3xl p-5">
-              <div className="flex items-center gap-3">
-                <Rss className="size-5 text-primary" />
-                <p className="text-sm font-semibold uppercase tracking-[0.18em] text-base-content/60">
-                  Blog
-                </p>
-              </div>
-              <p className="mt-2 text-sm leading-7 text-base-content/78">
-                Read about games, tech and everything interesting. Like posts
-                you find interesting.
-              </p>
-            </div>
-            <div className="card-surface rounded-3xl p-5">
-              <div className="flex items-center gap-3">
-              <Gamepad2 className="size-5 text-accent" />
-              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-base-content/60">
-                Games
-              </p>
-              </div>
-              <p className="mt-2 text-sm leading-7 text-base-content/78">
-                Play games for free, no account required. Play classic games and
-                puzzles.
-              </p>
-            </div>
-            <div className="card-surface rounded-3xl p-5">
-              <div className="flex items-center gap-3">
-                <Spotlight className="size-5 text-secondary" />
-                <p className="text-sm font-semibold uppercase text-base-content/60">
-                  Leaderboard
-                </p>
-              </div>
-              <p className="mt-2 text-sm leading-7 text-base-content/78">
-                Verified accounts can now save best runs and climb the live game
-                leaderboards.
-              </p>
-            </div>
-          </div> */}
         </div>
 
-        <div className="relative">
-          <div className="hero-orb absolute -left-6 top-10 size-24 rounded-full bg-primary/25 blur-2xl" />
-          <div className="hero-orb absolute right-6 top-0 size-28 rounded-full bg-accent/25 blur-2xl" />
-          <div className="hero-orb absolute bottom-6 left-14 size-20 rounded-full bg-secondary/25 blur-2xl" />
-
-          <div className="card-surface relative overflow-hidden rounded-4xl p-4 sm:p-5">
-            <div className="relative aspect-4/5 overflow-hidden rounded-4xl bg-base-200/20">
-              <Image
-                src="/squirrelglasses.webp"
-                alt="Boring Squirrel logo"
-                fill
-                sizes="(max-width: 1024px) 100vw, 30rem"
-                className="object-cover"
-                priority
-                loading="eager"
-              />
-            </div>
-            <div className="absolute inset-x-0 bottom-0 rounded-b-4xl bg-linear-to-t from-black/65 via-black/10 to-transparent p-6 text-white">
-              <p className="text-sm uppercase tracking-[0.22em] text-white/75">
-                Boring Squirrel
-              </p>
-              <p className="mt-3 max-w-md text-base leading-7 text-white/85">
-                The visual identity is playful. The information architecture is
-                serious.
-              </p>
-            </div>
+        <aside className="card-surface rounded-2xl p-2">
+          <div className="flex items-center justify-between gap-3 px-3 pt-2 pb-3">
+            <h2 className="text-sm font-semibold">Today&apos;s puzzles</h2>
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-base-content/55">
+              <CalendarDays className="size-3.5" />
+              {formatDailyPuzzleDate(todayDayKey)}
+            </span>
           </div>
-        </div>
+          <ul className="grid gap-1">
+            {homeDailySections.map(({ game, href, scoreboard }) => {
+              const leader = scoreboard.available
+                ? scoreboard.leaderboard[0]
+                : undefined;
+
+              return (
+                <li key={`${game.slug}-hero`}>
+                  <Link
+                    href={href}
+                    className="group flex items-center justify-between gap-4 rounded-xl px-3 py-3 hover:bg-base-200"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-semibold text-base-content">
+                        {game.name}
+                      </p>
+                      <p className="truncate text-sm text-base-content/55">
+                        {leader
+                          ? `${leader.username} leads with ${leader.score}`
+                          : "No clears yet. Be the first."}
+                      </p>
+                    </div>
+                    <span className="btn btn-sm btn-primary pointer-events-none">
+                      Play
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="px-3 pt-2 pb-2 text-xs text-base-content/50">
+            Everyone gets the same board. Resets daily at 00:00 UTC.
+          </p>
+        </aside>
       </section>
-      <section className="page-shell mt-16 space-y-6">
-        <div className="space-y-3">
-          <p className="section-kicker">Games section</p>
-          <h2 className="display-font text-4xl font-semibold text-base-content">
-            Free Games, Compete on the Leaderboard
-          </h2>
-        </div>
-        <div className="grid gap-6 lg:grid-cols-3">
+
+      <HomeSection
+        kicker="Games"
+        title="Pick something to play"
+        action={{ href: "/games", label: "All games" }}
+      >
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {listedGameCatalog.map((game) => (
-            // <GameCard key={game.slug} game={game} />
             <GameTable key={game.slug} game={game} />
           ))}
         </div>
-      </section>
-      <section className="page-shell mt-10 space-y-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-3">
-            <p className="section-kicker">Top liked posts</p>
-            <h2 className="display-font text-4xl font-semibold text-base-content">
-              Posts worth opening first
-            </h2>
-          </div>
-          <Link href="/blog/popular" className="btn btn-secondary rounded-full">
-            Browse all posts
-          </Link>
-        </div>
-        <div className="grid gap-6 lg:grid-cols-2">
-          {topLikedPosts.map((post) => (
-            <PostCard key={post.slug} post={post} />
-          ))}
-        </div>
-      </section>
-      <section className="page-shell mt-16 space-y-6">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div className="space-y-3">
-            <p className="section-kicker">Daily puzzles</p>
-            <h2 className="display-font text-4xl font-semibold text-base-content">
-              One shared board for everyone today
-            </h2>
-            <p className="max-w-3xl text-sm leading-7 text-base-content/78 sm:text-base">
-              These daily boards reset on the UTC date. Every verified save here
-              is competing on the exact same puzzle, not a private random run.
-            </p>
-          </div>
+      </HomeSection>
 
-          <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary">
-            <CalendarDays className="size-4" />
-            {formatDailyPuzzleDate(todayDayKey)} · UTC reset
-          </div>
-        </div>
-
-        <div className="grid gap-6 sm:grid-cols-3">
+      <HomeSection
+        kicker="Daily leaderboard"
+        title="Today's top solvers"
+        description="Verified scores on today's shared boards."
+      >
+        <div className="grid gap-4 md:grid-cols-3">
           {homeDailySections.map(({ game, href, scoreboard }) => (
-            <article
+            <ScoreboardCard
               key={`${game.slug}-daily`}
-              className="card-surface rounded-[1.8rem] p-6"
-            >
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="section-kicker before:w-5">{game.name} daily</p>
-                  <h3 className="display-font mt-3 text-2xl font-semibold text-base-content">
-                    Today&apos;s shared board
-                  </h3>
-                </div>
-                <CalendarDays className="mt-1 size-5 text-primary" />
-              </div>
-
-              <p className="mt-4 text-sm leading-7 text-base-content/78">
-                {game.scoreHook}
-              </p>
-
-              {!scoreboard.available ? (
-                <div className="mt-5 rounded-[1.3rem] border border-base-300/15 bg-white/45 px-4 py-3 text-sm leading-7 text-base-content/72">
-                  Daily scores are unavailable right now.
-                </div>
-              ) : scoreboard.leaderboard.length === 0 ? (
-                <div className="mt-5 rounded-[1.3rem] border border-base-300/15 bg-white/45 px-4 py-3 text-sm leading-7 text-base-content/72">
-                  No verified daily clears have landed yet.
-                </div>
-              ) : (
-                <div className="mt-5 space-y-3">
-                  {scoreboard.leaderboard.map((entry) => (
-                    <div
-                      key={`${game.slug}-daily-${entry.userId}`}
-                      className="rounded-[1.3rem] border border-base-300/15 bg-white/45 px-4 py-3"
-                    >
-                      <div className="flex items-center justify-between gap-4">
-                        <div className="flex items-center gap-4 min-w-0">
-                          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-base-content/45">
-                            #{entry.rank}
-                          </p>
-                          <Link
-                            href={`/profile/${encodeURIComponent(entry.userId)}`}
-                            className="block truncate font-semibold text-base-content transition hover:text-primary"
-                          >
-                            {entry.username}
-                          </Link>
-                          {/* <p className="mt-1 text-sm leading-6 text-base-content/72">
-                            {formatGameScoreDetails(game.slug, entry.details) ||
-                              "Verified daily score on file."}
-                          </p> */}
-                        </div>
-
-                        <p className="display-font text-3xl font-semibold text-base-content">
-                          {entry.score}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              <div className="mt-5">
-                <Link
-                  href={href}
-                  className="btn btn-primary w-full rounded-full"
-                >
+              title={`${game.name} daily`}
+              scoreboard={scoreboard}
+              emptyText="No verified daily clears yet."
+              footer={
+                <Link href={href} className="btn btn-sm btn-ghost w-full border border-base-content/10">
                   Play today&apos;s {game.name}
-                  <ArrowRight className="size-4" />
+                  <ArrowRight className="size-3.5" />
                 </Link>
-              </div>
-            </article>
+              }
+              gameSlug={game.slug}
+            />
           ))}
         </div>
-      </section>
+      </HomeSection>
 
-      <section className="page-shell mt-16 space-y-6">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div className="space-y-3">
-            <p className="section-kicker">Leaderboard</p>
-            <h2 className="display-font text-4xl font-semibold text-base-content">
-              Top 3
-            </h2>
-            <p className="max-w-3xl text-sm leading-7 text-base-content/78 sm:text-base">
-              Can you climb higher? Every score on the leaderboard is a verified
-              user.
-            </p>
-          </div>
-          <Link href="/leaderboard" className="btn btn-secondary rounded-full">
-            Full leaderboard
-            <ArrowRight className="size-4" />
-          </Link>
-        </div>
-
-        <div className="grid gap-6 grid-cols-2 md:grid-cols-3">
+      <HomeSection
+        kicker="All-time leaderboard"
+        title="Top 3 in every game"
+        description="Every score here belongs to a verified player. Can you climb higher?"
+        action={{ href: "/leaderboard", label: "Full leaderboard" }}
+      >
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {homeLeaderboardSections.map(({ game, scoreboard }) => (
-            <article
+            <ScoreboardCard
               key={game.slug}
-              className="card-surface rounded-[1.8rem] p-6"
-            >
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="section-kicker before:w-5">{game.name}</p>
-                </div>
-                <Spotlight className="mt-1 size-5 text-secondary" />
-              </div>
-
-              {!scoreboard.available ? (
-                <div className="mt-5 rounded-[1.4rem] border border-base-300/15 bg-white/45 px-4 py-3 text-sm leading-7 text-base-content/78">
-                  Scores are unavailable right now.
-                </div>
-              ) : scoreboard.leaderboard.length === 0 ? (
-                <div className="mt-5 rounded-[1.4rem] border border-base-300/15 bg-white/45 px-4 py-3 text-sm leading-7 text-base-content/78">
-                  No verified scores saved yet.
-                </div>
-              ) : (
-                <div className="mt-5 space-y-3">
-                  {scoreboard.leaderboard.map((entry) => {
-                    // const detailText = formatGameScoreDetails(
-                    //   game.slug,
-                    //   entry.details,
-                    // );
-
-                    return (
-                      <div
-                        key={`${game.slug}-${entry.userId}`}
-                        className="rounded-[1.3rem] border border-base-300/15 bg-white/45 p-3"
-                      >
-                        <div className="flex items-center justify-between gap-4">
-                          <div className="flex items-center justify-around gap-4">
-                            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-base-content/45">
-                              #{entry.rank}
-                            </p>
-                           
-                            {/* <p className="mt-1 text-sm leading-6 text-base-content/72">
-                              {detailText || "Verified score on file."}
-                            </p> */}
-                          </div>
-                          <div className="flex flex-col md:flex-row justify-around items-center w-full">
-                            <Link
-                              href={`/profile/${encodeURIComponent(entry.userId)}`}
-                              className="text-xs md:text-md block truncate font-semibold text-base-content transition hover:text-primary"
-                            >
-                              {entry.username}
-                            </Link>
-                            <p className="display-font text-3xl font-semibold text-base-content">
-                              {entry.score}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </article>
+              title={game.name}
+              scoreboard={scoreboard}
+              emptyText="No verified scores yet."
+              gameSlug={game.slug}
+            />
           ))}
         </div>
-      </section>
+      </HomeSection>
 
-      <section className="page-shell mt-16 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
-        <div className="space-y-6">
-          <div className="space-y-3">
-            <p className="section-kicker">Recent posts</p>
-            <h2 className="display-font text-4xl font-semibold text-base-content">
-              Fresh build notes and launch updates
-            </h2>
+      {topLikedPosts.length > 0 ? (
+        <HomeSection
+          kicker="Popular"
+          title="Most liked posts"
+          action={{ href: "/blog/popular", label: "All posts" }}
+        >
+          <div className="grid gap-4 md:grid-cols-2">
+            {topLikedPosts.map((post) => (
+              <PostCard key={post.slug} post={post} />
+            ))}
           </div>
-          <div className="grid gap-6 lg:grid-cols-3">
+        </HomeSection>
+      ) : null}
+
+      {latestPosts.length > 0 ? (
+        <HomeSection
+          kicker="Latest"
+          title="Recent posts"
+          action={{ href: "/blog/recent", label: "See all" }}
+        >
+          <div className="grid gap-4 md:grid-cols-3">
             {latestPosts.map((post) => (
               <PostCard key={post.slug} post={post} />
             ))}
           </div>
-        </div>
+        </HomeSection>
+      ) : null}
 
-        <aside className="card-surface rounded-[1.8rem] p-6 lg:sticky lg:top-28">
-          <p className="section-kicker before:w-6">Stay close</p>
-          <h2 className="display-font mt-4 text-3xl font-semibold">
-            Contact and updates
-          </h2>
-          <p className="mt-4 text-sm leading-7 text-base-content/80">
-            Need to reach out? The contact page is open for messages about the
-            games, the blog, or anything else on your mind.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/contact" className="btn btn-primary rounded-full">
-              Open contact page
-            </Link>
+      <section className="page-shell mt-20">
+        <div className="card-surface flex flex-col items-start justify-between gap-6 rounded-2xl p-8 sm:flex-row sm:items-center">
+          <div className="space-y-1.5">
+            <h2 className="display-font text-2xl font-semibold">
+              Got an idea, a bug or a high score dispute?
+            </h2>
+            <p className="text-base-content/65">
+              Send a message about the games, the blog or anything else.
+            </p>
           </div>
-        </aside>
+          <Link href="/contact" className="btn btn-primary shrink-0">
+            Get in touch
+          </Link>
+        </div>
       </section>
     </main>
+  );
+}
+
+function HomeSection({
+  kicker,
+  title,
+  description,
+  action,
+  children,
+}: {
+  kicker: string;
+  title: string;
+  description?: string;
+  action?: { href: string; label: string };
+  children: ReactNode;
+}) {
+  return (
+    <section className="page-shell mt-20 space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-2">
+          <p className="section-kicker">{kicker}</p>
+          <h2 className="display-font text-2xl font-semibold text-base-content sm:text-3xl">
+            {title}
+          </h2>
+          {description ? (
+            <p className="max-w-2xl text-base-content/65">{description}</p>
+          ) : null}
+        </div>
+        {action ? (
+          <Link
+            href={action.href}
+            className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-base-content/70 hover:text-primary"
+          >
+            {action.label}
+            <ArrowRight className="size-4" />
+          </Link>
+        ) : null}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function ScoreboardCard({
+  title,
+  scoreboard,
+  emptyText,
+  footer,
+  gameSlug,
+}: {
+  title: string;
+  scoreboard: HomeLeaderboardSection["scoreboard"];
+  emptyText: string;
+  footer?: ReactNode;
+  gameSlug: string;
+}) {
+  return (
+    <article className="card-surface flex flex-col rounded-2xl p-5">
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="font-semibold text-base-content">{title}</h3>
+        <Trophy className="size-4 text-primary" />
+      </div>
+
+      {!scoreboard.available || scoreboard.leaderboard.length === 0 ? (
+        <p className="mt-4 rounded-xl bg-base-200 px-4 py-3 text-sm text-base-content/60">
+          {scoreboard.available ? emptyText : "Scores are unavailable right now."}
+        </p>
+      ) : (
+        <ol className="mt-3 divide-y divide-base-content/8">
+          {scoreboard.leaderboard.map((entry) => (
+            <li
+              key={`${gameSlug}-${entry.userId}`}
+              className="flex items-center gap-3 py-2.5"
+            >
+              <span
+                className={`inline-flex size-6 shrink-0 items-center justify-center rounded-md text-xs font-semibold ${
+                  entry.rank === 1
+                    ? "bg-primary text-primary-content"
+                    : "bg-base-200 text-base-content/60"
+                }`}
+              >
+                {entry.rank}
+              </span>
+              <Link
+                href={`/profile/${encodeURIComponent(entry.userId)}`}
+                className="min-w-0 flex-1 truncate text-sm font-medium text-base-content hover:text-primary"
+              >
+                {entry.username}
+              </Link>
+              <span className="font-mono text-sm font-semibold tabular-nums text-base-content">
+                {entry.score}
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+
+      {footer ? <div className="mt-auto pt-4">{footer}</div> : null}
+    </article>
   );
 }

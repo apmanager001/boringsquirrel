@@ -5,7 +5,7 @@ import {
   getBlogCategoryPath,
   getBlogCategorySummaries,
 } from "@/lib/blog";
-import { absoluteUrl, gameCatalog } from "@/lib/site";
+import { absoluteUrl, listedGameCatalog } from "@/lib/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [posts, categories] = await Promise.all([
@@ -13,50 +13,53 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getBlogCategorySummaries(),
   ]);
 
+  const latestPostDate = posts[0]?.updated;
   const staticRoutes: MetadataRoute.Sitemap = [
     {
       url: absoluteUrl("/"),
-      lastModified: new Date(),
-      changeFrequency: "weekly",
+      changeFrequency: "daily",
       priority: 1,
     },
     {
       url: absoluteUrl("/blog"),
-      lastModified: new Date(),
+      lastModified: latestPostDate,
       changeFrequency: "weekly",
       priority: 0.9,
     },
     {
       url: absoluteUrl(getBlogArchivePath("popular")),
-      lastModified: posts[0]?.updated ?? new Date(),
+      lastModified: latestPostDate,
       changeFrequency: "weekly",
       priority: 0.82,
     },
     {
       url: absoluteUrl(getBlogArchivePath("recent")),
-      lastModified: posts[0]?.updated ?? new Date(),
+      lastModified: latestPostDate,
       changeFrequency: "weekly",
       priority: 0.82,
     },
     {
       url: absoluteUrl("/games"),
-      lastModified: new Date(),
       changeFrequency: "weekly",
-      priority: 0.88,
+      priority: 0.9,
+    },
+    {
+      url: absoluteUrl("/leaderboard"),
+      changeFrequency: "daily",
+      priority: 0.7,
     },
     {
       url: absoluteUrl("/contact"),
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.65,
+      changeFrequency: "yearly",
+      priority: 0.4,
     },
   ];
 
-  const gameRoutes: MetadataRoute.Sitemap = gameCatalog.map((game) => ({
+  // Draft games are noindex, so they stay out of the sitemap.
+  const gameRoutes: MetadataRoute.Sitemap = listedGameCatalog.map((game) => ({
     url: absoluteUrl(`/games/${game.slug}`),
-    lastModified: new Date(),
-    changeFrequency: "weekly",
-    priority: 0.78,
+    changeFrequency: game.hasDaily ? "daily" : "monthly",
+    priority: 0.85,
     images: [absoluteUrl(game.heroImage)],
   }));
 
@@ -77,7 +80,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     return {
       url: absoluteUrl(getBlogCategoryPath(category.name)),
-      lastModified: categoryPosts[0]?.updated ?? new Date(),
+      lastModified: categoryPosts[0]?.updated,
       changeFrequency: "weekly",
       priority: 0.74,
     };

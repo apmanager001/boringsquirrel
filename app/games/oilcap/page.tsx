@@ -1,43 +1,19 @@
-import { Flame, Route, Trophy } from "lucide-react";
-import GameCards from "@/components/games/gameCards";
 import { OilcapGameShell } from "@/components/games/oilcap/oilcap-game-shell";
-import { buildMetadata, getGameBySlug } from "@/lib/site";
+import { SCORING } from "@/lib/games/oilcap";
+import { buildGameMetadata, getGameBySlug } from "@/lib/site";
+import { GameHowToPlay, GameStructuredData } from "@/components/game-how-to-play";
 
 const game = getGameBySlug("oilcap");
-const featureCards = [
-  {
-    id: "queue-routing",
-    icon: Route,
-    iconClassName: "text-primary",
-    title: "Queue-based routing",
-    description:
-      "Pick from three upcoming pieces, then commit that tile to the board. Every placement changes the next decision.",
-  },
-  {
-    id: "efficiency-scoring",
-    icon: Trophy,
-    iconClassName: "text-accent",
-    title: "Efficiency scoring",
-    description:
-      "Reachable pipes and matched connections add points. Isolated junk and leaks strip the run back down.",
-  },
-  {
-    id: "tight-move-budget",
-    icon: Flame,
-    iconClassName: "text-secondary",
-    title: "Tight move budget",
-    description:
-      "You only get twelve placements per delivery. Clean routes preserve enough budget for a bonus finish.",
-  },
-];
 
-export const metadata = buildMetadata({
-  title: "Oilcap",
-  description: game?.longDescription,
-  path: "/games/oilcap",
-  image: game?.heroImage,
-  keywords: game?.keywords,
-});
+export const metadata = game ? buildGameMetadata(game) : {};
+
+const scoringRows = [
+  { label: "Sealing the cap", value: `+${SCORING.seal}` },
+  { label: "Each move left over", value: `+${SCORING.perMoveLeft}` },
+  { label: "Each pipe the oil flows through", value: `+${SCORING.perRoutePipe}` },
+  { label: "Each leak (open end on the route)", value: `${SCORING.perLeak}` },
+  { label: "Each pipe not connected to the oil", value: `${SCORING.perWastedPipe}` },
+];
 
 export default function OilcapPage() {
   if (!game) {
@@ -45,43 +21,44 @@ export default function OilcapPage() {
   }
 
   return (
-    <main className="page-shell py-6 md:py-14 sm:py-20 ">
-      <section className="grid gap-8 xl:items-start">
-        <div className="min-w-0 space-y-8">
-          <div className="space-y-5">
-            <p className="section-kicker">{game.eyebrow}</p>
-            <div className="space-y-4">
-              <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary">
-                <Flame className="size-4" />
-                {game.status}
-              </div>
-              <h1 className="display-font text-5xl font-bold leading-[0.96] text-base-content sm:text-6xl">
-                Route the pressure, waste less pipe, and seal the cap before the
-                board runs dry.
-              </h1>
-              <p className="max-w-3xl text-lg leading-8 text-base-content/80">
-                {game.longDescription}
-              </p>
-            </div>
-          </div>
+    <main className="page-shell space-y-10 py-6 sm:py-12">
+      <GameStructuredData game={game} />
+      <header className="max-w-3xl space-y-3">
+        <p className="section-kicker">{game.eyebrow}</p>
+        <h1 className="display-font text-4xl font-bold text-base-content sm:text-5xl">
+          Oilcap
+        </h1>
+        <p className="text-lg leading-8 text-base-content/70">
+          {game.longDescription}
+        </p>
+      </header>
 
-          <GameCards items={featureCards} />
+      <OilcapGameShell />
 
-          <section className="card-surface rounded-[1.8rem] p-6 sm:p-7">
-            <p className="section-kicker before:w-5">How it scores</p>
-            <div className="mt-4 space-y-3 text-sm leading-7 text-base-content/78">
-              <p>{game.scoreHook}</p>
-              <p>
-                Each run starts with a fresh cap row on the right wall. Connect
-                the source on row 3 to that cap using the existing SVG pipe
-                pieces, and try to finish with placements left for the bonus.
-              </p>
-            </div>
-          </section>
-        </div>
+      <section className="grid gap-6 md:grid-cols-2">
+        <GameHowToPlay game={game} />
 
-        <div className="min-w-0">
-          <OilcapGameShell />
+        <div className="card-surface rounded-2xl p-6">
+          <h2 className="display-font text-xl font-semibold">Scoring</h2>
+          <table className="mt-3 w-full text-sm">
+            <caption className="sr-only">Oilcap scoring</caption>
+            <tbody className="divide-y divide-base-content/8">
+              {scoringRows.map((row) => (
+                <tr key={row.label}>
+                  <th scope="row" className="py-2 text-left font-normal text-base-content/75">
+                    {row.label}
+                  </th>
+                  <td className="py-2 text-right font-mono tabular-nums">
+                    {row.value}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-3 text-sm leading-6 text-base-content/60">
+            Keyboard: arrow keys move around the board, Enter places a pipe,
+            1–3 pick from the queue, U undoes and V opens the valve.
+          </p>
         </div>
       </section>
     </main>

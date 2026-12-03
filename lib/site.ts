@@ -20,22 +20,32 @@ export type GameEntry = {
   scoreHook: string;
   features: string[];
   keywords: string[];
+  /** Page <title> before the site suffix. Keep under ~42 characters. */
+  seoTitle: string;
+  /** Search-result snippet, roughly 140–160 characters. */
+  seoDescription: string;
+  /** schema.org genre for structured data. */
+  genre: string;
+  howToPlay: string[];
+  /** Has a shared daily board. */
+  hasDaily?: boolean;
 };
 
 export const siteConfig = {
   name: "Boring Squirrel",
   description:
-    "SEO-first browser games, puzzle prototypes, and blog posts about building playful things on the web.",
+    "Free browser games, daily word puzzles and real leaderboards. Play Sudoku, Word Search, AcornSweeper and more with no sign-up.",
   url: env.siteUrl,
   logoPath: "/squirrelglasses.webp",
   ogImage: "/squirrelglasses.webp",
+  /** Generated 1200×630 share card (app/opengraph-image.tsx). */
+  shareImage: "/opengraph-image",
   defaultAuthor: env.defaultAuthor,
   defaultKeywords: [
-    "browser games",
-    "SEO blog",
-    "sudoku online",
-    "puzzle games",
-    "indie game blog",
+    "free browser games",
+    "online puzzle games",
+    "daily puzzles",
+    "no sign-up games",
     "boring squirrel",
   ],
   contactEmail: env.contactTo,
@@ -83,6 +93,17 @@ export const gameCatalog: GameEntry[] = [
       "logic game",
       "browser puzzle",
     ],
+    seoTitle: "Free Online Sudoku – Easy to Hard",
+    seoDescription:
+      "Play free Sudoku online with easy, medium and hard puzzles. Pencil notes, keyboard and touch controls, and a leaderboard. No sign-up needed.",
+    genre: "Puzzle",
+    howToPlay: [
+      "Fill every row, column and 3×3 box with the numbers 1 to 9, each exactly once.",
+      "Pick a square, then type a number or tap it on the keypad.",
+      "Turn on notes to pencil in candidates while you work out the logic.",
+      "Wrong numbers are rejected and count as mistakes, so accuracy matters.",
+      "Finish faster and with fewer mistakes for a higher score.",
+    ],
   },
   {
     slug: "cave-diver",
@@ -110,6 +131,16 @@ export const gameCatalog: GameEntry[] = [
       "mobile browser game",
       "underwater cave game",
     ],
+    seoTitle: "Cave Diver – Underwater Survival Game",
+    seoDescription:
+      "Choose a tunnel, survive hidden hazards and dive deeper in this free browser survival game. Every chamber you clear raises your score.",
+    genre: "Survival",
+    howToPlay: [
+      "Each chamber shows several branches. Pick one by tapping it on the cave map.",
+      "You can't see what waits inside. Some tunnels are safe, others end the dive.",
+      "Deeper chambers pay a bigger depth bonus and offer more exits.",
+      "Keep diving as far as your luck holds.",
+    ],
   },
   {
     slug: "wordle",
@@ -136,6 +167,18 @@ export const gameCatalog: GameEntry[] = [
       "five letter word",
       "browser word puzzle",
     ],
+    seoTitle: "Wordle – Daily & Unlimited Word Game",
+    seoDescription:
+      "Guess the hidden five-letter word in six tries. Play the free daily word or unlimited rounds, then compare scores on the leaderboard.",
+    genre: "Word",
+    howToPlay: [
+      "Guess the hidden five-letter word in six tries or fewer.",
+      "Type a real five-letter word and press Enter.",
+      "Green letters are in the right spot. Gold letters are in the word but somewhere else. Gray letters are not in the word.",
+      "Use the clues to narrow it down. Fewer guesses and a faster solve score higher.",
+      "Play the daily word to compete with everyone on the same puzzle.",
+    ],
+    hasDaily: true,
   },
   {
     slug: "waffle",
@@ -162,6 +205,17 @@ export const gameCatalog: GameEntry[] = [
       "browser word game",
       "crossing word puzzle",
     ],
+    seoTitle: "Waffle – Letter Swap Word Puzzle",
+    seoDescription:
+      "Swap letters to rebuild six crossing words in this free word puzzle. Finish with swaps to spare for a bigger score. Daily boards included.",
+    genre: "Word",
+    howToPlay: [
+      "The grid hides six five-letter words: three across and three down.",
+      "Swap any two letters to move them into place.",
+      "Colors show which letters are right, in the wrong spot, or not in that word.",
+      "You have a limited number of swaps. Every swap you save adds bonus points.",
+    ],
+    hasDaily: true,
   },
   {
     slug: "word-search",
@@ -188,30 +242,54 @@ export const gameCatalog: GameEntry[] = [
       "browser word search",
       "find the words",
     ],
+    seoTitle: "Free Word Search – Daily Puzzles Online",
+    seoDescription:
+      "Find every hidden word in a fresh letter grid. Play a free daily word search or unlimited puzzles on desktop or mobile, no sign-up needed.",
+    genre: "Word",
+    howToPlay: [
+      "Find every word from the list hidden in the letter grid.",
+      "Words run across, down or diagonally.",
+      "Drag from the first letter to the last to select a word.",
+      "Wrong selections count against you, and faster clears score higher.",
+      "Play the daily puzzle to compete on the same grid as everyone else.",
+    ],
+    hasDaily: true,
   },
   {
     slug: "oilcap",
     name: "Oilcap",
     eyebrow: "Pipe strategy",
-    description: "Classic remake of Oilcap, a pipe-routing strategy game.",
+    description:
+      "Route oil from the source to the cap with a rolling queue of pipe pieces.",
     longDescription:
-      "Choose from a rolling queue of pipe pieces, connect the source to the cap, and keep your score high by building a tight route with minimal leaks or wasted parts.",
+      "Pick from a queue of three pipe pieces, connect the oil source to the cap, then open the valve. Short, leak-free routes with moves to spare score highest.",
     heroImage: "/games/oilcap.png",
     status: "Ready To Play",
-    draft: true,
+    draft: false,
     scoreHook:
-      "Useful connected pipes score up, while isolated pieces and leaks cut the run back down.",
+      "Seal the cap with moves to spare. Leaks and stray pipes cost points.",
     features: [
-      "Click the pipe you want to place from the queue, then click an open cell to add it to the board and extend your route.",
-      "Queue-based placement makes every turn matter instead of filling the board freely.",
-      "Live scoring rewards efficient networks, and verified accounts can save best deliveries to the leaderboard.",
+      "Pick a pipe from the queue, then place it on the board with a click, a tap or the keyboard.",
+      "You have twelve moves. Once the route reaches the cap, open the valve whenever you are ready.",
+      "Verified accounts can save their best deliveries to the leaderboard.",
     ],
     keywords: [
       "pipe game",
       "oilcap",
-      "dos remake",
+      "pipe puzzle",
       "strategy puzzle",
       "grid game",
+    ],
+    seoTitle: "Oilcap – Free Pipe Puzzle Game",
+    seoDescription:
+      "Connect the oil source to the cap with a queue of pipe pieces, then open the valve. A free pipe puzzle that rewards short, leak-free routes.",
+    genre: "Puzzle",
+    howToPlay: [
+      "Oil enters on the left of row 3. The cap is on the right, on a different row each round.",
+      "Pick one of three pipes from the queue and place it on an empty square.",
+      "Pipes only connect where both ends meet. Open ends on the route will leak.",
+      "When the route reaches the cap, open the valve. You can keep building first to plug leaks.",
+      "You have twelve moves. Short, leak-free routes with moves left score highest.",
     ],
   },
   {
@@ -238,6 +316,17 @@ export const gameCatalog: GameEntry[] = [
       "squirrel game",
       "acorn game",
       "puzzle grid",
+    ],
+    seoTitle: "AcornSweeper – Free Minesweeper Game",
+    seoDescription:
+      "A free minesweeper game with hidden acorns instead of mines. Clear easy, medium or hard fields, flag danger with squirrels and beat the clock.",
+    genre: "Puzzle",
+    howToPlay: [
+      "Reveal every square that doesn't hide an acorn.",
+      "Numbers show how many acorns touch that square, including diagonals.",
+      "Right-click, or switch to flag mode on touch screens, to mark a suspected acorn with a squirrel.",
+      "Your first reveal is always safe.",
+      "Choose easy (9×9), medium (12×12) or hard (16×16). Faster clears score higher.",
     ],
   },
 ];
@@ -290,9 +379,12 @@ export function formatDate(input: string) {
 
 type BuildMetadataInput = {
   title?: string;
+  /** Use the title as-is, without the " | Boring Squirrel" suffix. */
+  absoluteTitle?: boolean;
   description?: string;
   path?: string;
-  image?: string | null;
+  /** false: leave images to an opengraph-image file in the route. */
+  image?: string | null | false;
   keywords?: string[];
   type?: "website" | "article";
   publishedTime?: string;
@@ -303,9 +395,10 @@ type BuildMetadataInput = {
 
 export function buildMetadata({
   title,
+  absoluteTitle = false,
   description = siteConfig.description,
   path = "/",
-  image = siteConfig.ogImage,
+  image = siteConfig.shareImage,
   keywords = siteConfig.defaultKeywords,
   type = "website",
   publishedTime,
@@ -313,10 +406,11 @@ export function buildMetadata({
   tags,
   noIndex = false,
 }: BuildMetadataInput): Metadata {
-  const imageUrl = image ? absoluteUrl(image) : absoluteUrl(siteConfig.ogImage);
+  const imageUrl =
+    image === false ? null : absoluteUrl(image || siteConfig.shareImage);
 
   return {
-    title,
+    title: title && absoluteTitle ? { absolute: title } : title,
     description,
     alternates: {
       canonical: path,
@@ -334,12 +428,9 @@ export function buildMetadata({
       description,
       url: path,
       siteName: siteConfig.name,
-      images: [
-        {
-          url: imageUrl,
-          alt: title ?? siteConfig.name,
-        },
-      ],
+      ...(imageUrl
+        ? { images: [{ url: imageUrl, alt: title ?? siteConfig.name }] }
+        : {}),
       ...(type === "article"
         ? {
             publishedTime,
@@ -353,7 +444,24 @@ export function buildMetadata({
       card: "summary_large_image",
       title: title ?? siteConfig.name,
       description,
-      images: [imageUrl],
+      ...(imageUrl ? { images: [imageUrl] } : {}),
     },
   };
+}
+
+export function gamePath(game: GameEntry) {
+  return `/games/${game.slug}`;
+}
+
+/** Per-game metadata. The share image comes from the route's opengraph-image. */
+export function buildGameMetadata(game: GameEntry): Metadata {
+  return buildMetadata({
+    title: game.seoTitle,
+    description: game.seoDescription,
+    path: gamePath(game),
+    image: false,
+    keywords: game.keywords,
+    // Unfinished games stay reachable by link but out of search results.
+    noIndex: game.draft,
+  });
 }

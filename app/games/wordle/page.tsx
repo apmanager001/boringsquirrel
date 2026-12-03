@@ -8,7 +8,8 @@ import {
   normalizeDayKey,
   parsePuzzlePlayMode,
 } from "@/lib/games/daily";
-import { buildMetadata, getGameBySlug } from "@/lib/site";
+import { buildGameMetadata, getGameBySlug } from "@/lib/site";
+import { GameHowToPlay, GameStructuredData } from "@/components/game-how-to-play";
 
 const game = getGameBySlug("wordle");
 const featureCards = [
@@ -38,13 +39,7 @@ const featureCards = [
   },
 ];
 
-export const metadata = buildMetadata({
-  title: "Wordle",
-  description: game?.longDescription,
-  path: "/games/wordle",
-  image: game?.heroImage,
-  keywords: game?.keywords,
-});
+export const metadata = game ? buildGameMetadata(game) : {};
 
 export const dynamic = "force-dynamic";
 
@@ -72,6 +67,7 @@ export default async function WordlePage({ searchParams }: WordlePageProps) {
 
   return (
     <main className="page-shell py-14 sm:py-20">
+      <GameStructuredData game={game} />
       <section className="grid sm:gap-8 xl:items-start">
         <div className="space-y-8">
           <div className="space-y-5">
@@ -90,10 +86,13 @@ export default async function WordlePage({ searchParams }: WordlePageProps) {
             </div>
             <div className="space-y-4">
               <h1 className="display-font text-5xl font-bold leading-[0.96] text-base-content sm:text-6xl">
+                {mode === "daily" ? `Daily ${game.name}` : game.name}
+              </h1>
+              <p className="display-font text-2xl font-semibold leading-tight text-base-content/80">
                 {mode === "daily"
                   ? "Everyone gets the same five-letter word today."
                   : "Guess the five-letter word before the six-row board runs dry."}
-              </h1>
+              </p>
               <p className="max-w-3xl text-lg leading-8 text-base-content/80">
                 {mode === "daily"
                   ? "Daily Wordle uses one shared answer for everyone on the same date. Solve it quickly, burn as few guesses as possible, and compete against the rest of the site on that exact board."
@@ -102,7 +101,7 @@ export default async function WordlePage({ searchParams }: WordlePageProps) {
               <div className="flex flex-wrap gap-3">
                 <Link
                   href={classicHref}
-                  className={`btn rounded-full ${
+                  className={`btn ${
                     mode === "classic" ? "btn-primary" : "btn-secondary"
                   }`}
                 >
@@ -110,7 +109,7 @@ export default async function WordlePage({ searchParams }: WordlePageProps) {
                 </Link>
                 <Link
                   href={dailyHref}
-                  className={`btn rounded-full ${
+                  className={`btn ${
                     mode === "daily" ? "btn-primary" : "btn-secondary"
                   }`}
                 >
@@ -122,7 +121,7 @@ export default async function WordlePage({ searchParams }: WordlePageProps) {
 
           <GameCards items={featureCards} />
 
-          <section className="hidden sm:block card-surface rounded-[1.8rem] p-6 sm:p-7">
+          <section className="hidden sm:block card-surface rounded-2xl p-6 sm:p-7">
             <p className="section-kicker before:w-5">How it scores</p>
             <div className="mt-4 space-y-3 text-sm leading-7 text-base-content/78">
               <p>{game.scoreHook}</p>
@@ -137,6 +136,9 @@ export default async function WordlePage({ searchParams }: WordlePageProps) {
 
         <WordleGameShell mode={mode} dayKey={dayKey ?? undefined} />
       </section>
+      <div className="mt-10">
+        <GameHowToPlay game={game} />
+      </div>
     </main>
   );
 }

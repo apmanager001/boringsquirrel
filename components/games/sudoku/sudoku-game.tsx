@@ -512,7 +512,7 @@ export function SudokuGame({ initialPuzzle }: SudokuGameProps) {
   }, [isOpen, openInfoDrawer]);
 
   return (
-    <div className="card-surface rounded-4xl p-4 sm:p-6">
+    <div className="card-surface rounded-2xl p-4 sm:p-6">
       <GameOverModal
         isComplete={game.status === "solved"}
         completionKey={game.id}
@@ -563,10 +563,10 @@ export function SudokuGame({ initialPuzzle }: SudokuGameProps) {
                       key={difficulty}
                       type="button"
                       onClick={() => resetGame(difficulty)}
-                      className={`btn btn-sm md:btn-md rounded-full ${
+                      className={`btn btn-sm md:btn-md ${
                         active
                           ? "btn-primary"
-                          : "border border-base-300/20 bg-white/35 text-base-content hover:bg-white/55"
+                          : "border border-base-content/20 bg-surface/35 text-base-content hover:bg-surface/55"
                       }`}
                     >
                       {getSudokuDifficultyConfig(difficulty).label}
@@ -577,7 +577,7 @@ export function SudokuGame({ initialPuzzle }: SudokuGameProps) {
               <button
                 type="button"
                 onClick={() => resetGame()}
-                className="btn btn-sm md:btn-md btn-secondary rounded-full"
+                className="btn btn-sm md:btn-md btn-secondary"
               >
                 <RefreshCcw className="size-4" />
                 {isPending ? "Generating..." : "New board"}
@@ -599,8 +599,8 @@ export function SudokuGame({ initialPuzzle }: SudokuGameProps) {
                   onToggleHint={() => setShowHint((current) => !current)}
                 />
               </div>
-              {/* <div className="flex flex-col gap-4 sm:flex-row items-center sm:justify-between rounded-3xl border border-base-300/15 bg-white/38 p-4 backdrop-blur-md">
-                <div className="flex items-center gap-3 bg-white/38">
+              {/* <div className="flex flex-col gap-4 sm:flex-row items-center sm:justify-between rounded-2xl border border-base-content/15 bg-surface/38 p-4 backdrop-blur-md">
+                <div className="flex items-center gap-3 bg-surface/38">
                   <label
                     htmlFor="hint"
                     className="text-xs font-semibold"
@@ -623,8 +623,8 @@ export function SudokuGame({ initialPuzzle }: SudokuGameProps) {
                 </p>
               </div> */}
               <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_12rem]">
-                <div className="rounded-[1.75rem] sm:border border-base-300/15 bg-base-100/55 sm:p-4">
-                  <div className="mx-auto w-full max-w-176 overflow-hidden border border-base-300/20 bg-white/55">
+                <div className="rounded-2xl sm:border border-base-content/15 bg-base-100/55 sm:p-4">
+                  <div className="mx-auto w-full max-w-176 overflow-hidden border border-base-content/20 bg-surface/55">
                     <div className="grid grid-cols-9">
                       {Array.from({ length: 9 }, (_, row) =>
                         Array.from({ length: 9 }, (_, col) => {
@@ -648,17 +648,17 @@ export function SudokuGame({ initialPuzzle }: SudokuGameProps) {
                             game.errorCell?.col === col;
                           const borderClasses = [
                             row === 0
-                              ? "border-t-2 border-t-base-300/55"
-                              : "border-t border-t-base-300/16",
+                              ? "border-t-2 border-t-base-content/55"
+                              : "border-t border-t-base-content/16",
                             col === 0
-                              ? "border-l-2 border-l-base-300/55"
-                              : "border-l border-l-base-300/16",
+                              ? "border-l-2 border-l-base-content/55"
+                              : "border-l border-l-base-content/16",
                             (row + 1) % 3 === 0
-                              ? "border-b-2 border-b-base-300/55"
-                              : "border-b border-b-base-300/16",
+                              ? "border-b-2 border-b-base-content/55"
+                              : "border-b border-b-base-content/16",
                             (col + 1) % 3 === 0
-                              ? "border-r-2 border-r-base-300/55"
-                              : "border-r border-r-base-300/16",
+                              ? "border-r-2 border-r-base-content/55"
+                              : "border-r border-r-base-content/16",
                           ].join(" ");
 
                           return (
@@ -674,8 +674,8 @@ export function SudokuGame({ initialPuzzle }: SudokuGameProps) {
                                     : matchingValue
                                       ? "bg-secondary/16"
                                       : related
-                                        ? "bg-white/65"
-                                        : "bg-white/40"
+                                        ? "bg-surface/65"
+                                        : "bg-surface/40"
                               } ${errorCell ? "ring-2 ring-error/45 ring-inset" : ""}`}
                               aria-label={`Row ${row + 1}, column ${col + 1}`}
                             >
@@ -715,7 +715,7 @@ export function SudokuGame({ initialPuzzle }: SudokuGameProps) {
                   </div>
                 </div>
 
-                <div className="rounded-3xl border border-base-300/15 bg-white/38 p-4">
+                <div className="rounded-2xl border border-base-content/15 bg-surface/38 p-4">
                   <div className="grid grid-cols-4 gap-2 sm:grid-cols-5 md:grid-cols-2">
                     {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((value) => {
                       const complete = (digitCounts.get(value) ?? 0) === 9;
@@ -747,7 +747,7 @@ export function SudokuGame({ initialPuzzle }: SudokuGameProps) {
                           className={`${orderClass} btn h-12 rounded-2xl text-lg ${
                             complete
                               ? "border border-success/30 bg-success/14 text-success"
-                              : "border border-base-300/20 bg-base-100/75 text-base-content hover:bg-base-100"
+                              : "border border-base-content/20 bg-base-100/75 text-base-content hover:bg-base-100"
                           }`}
                         >
                           {value}
@@ -755,7 +755,7 @@ export function SudokuGame({ initialPuzzle }: SudokuGameProps) {
                       );
                     })}
                     <div
-                      className="order-4 sm:order-0 btn h-12 rounded-2xl border border-base-300/20 bg-base-100/75 hover:bg-base-100 tooltip tooltip-top tooltip-end"
+                      className="order-4 sm:order-0 btn h-12 rounded-2xl border border-base-content/20 bg-base-100/75 hover:bg-base-100 tooltip tooltip-top tooltip-end"
                       data-tip={`N toggles pencil mode. Arrow keys move the cursor.
                     Backspace or Delete clears the selected cell.`}
                     >
@@ -764,7 +764,7 @@ export function SudokuGame({ initialPuzzle }: SudokuGameProps) {
                     <button
                       type="button"
                       onClick={clearSelectedCell}
-                      className="order-8 sm:order-0 btn h-12 rounded-2xl border border-base-300/20 bg-base-100/75 hover:bg-base-100"
+                      className="order-8 sm:order-0 btn h-12 rounded-2xl border border-base-content/20 bg-base-100/75 hover:bg-base-100"
                     >
                       <Eraser className="size-4" />
                     </button>
@@ -779,7 +779,7 @@ export function SudokuGame({ initialPuzzle }: SudokuGameProps) {
                       className={`order-12 sm:order-0 btn h-12 rounded-2xl ${
                         game.noteMode
                           ? "btn-primary"
-                          : "border border-base-300/20 bg-base-100/75 hover:bg-base-100"
+                          : "border border-base-content/20 bg-base-100/75 hover:bg-base-100"
                       }`}
                     >
                       <NotebookPen className="size-4" />
@@ -806,7 +806,7 @@ export function SudokuGame({ initialPuzzle }: SudokuGameProps) {
               progressPercent={progressPercent}
             /> */}
           </div>
-          {/* <div className="rounded-[1.6rem] border border-base-300/15 bg-white/40 p-5">
+          {/* <div className="rounded-2xl border border-base-content/15 bg-surface/40 p-5">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="section-kicker before:w-4">Difficulty</p>
@@ -819,14 +819,14 @@ export function SudokuGame({ initialPuzzle }: SudokuGameProps) {
             <p className="mt-4 text-sm leading-7 text-base-content/78">
               {difficultyDetails.description}
             </p>
-            <div className="mt-4 rounded-[1.2rem] bg-base-100/70 p-4 text-sm leading-7 text-base-content/75">
+            <div className="mt-4 rounded-xl bg-base-100/70 p-4 text-sm leading-7 text-base-content/75">
               Base score is {difficultyDetails.baseScore}. Faster finishes
               preserve more of the speed bonus, and each mistake costs{" "}
               {difficultyDetails.mistakePenalty} points.
             </div>
           </div>
 
-          <div className="rounded-[1.6rem] border border-base-300/15 bg-white/40 p-5">
+          <div className="rounded-2xl border border-base-content/15 bg-surface/40 p-5">
             <div className="flex items-center gap-3">
               {game.status === "solved" ? (
                 <CheckCircle2 className="size-6 text-success" />
@@ -851,7 +851,7 @@ export function SudokuGame({ initialPuzzle }: SudokuGameProps) {
               <button
                 type="button"
                 onClick={() => resetGame()}
-                className="btn btn-primary mt-4 rounded-full"
+                className="btn btn-primary mt-4"
               >
                 <TimerReset className="size-4" />
                 Play another board

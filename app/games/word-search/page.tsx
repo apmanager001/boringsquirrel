@@ -8,7 +8,8 @@ import {
   normalizeDayKey,
   parsePuzzlePlayMode,
 } from "@/lib/games/daily";
-import { buildMetadata, getGameBySlug } from "@/lib/site";
+import { buildGameMetadata, getGameBySlug } from "@/lib/site";
+import { GameHowToPlay, GameStructuredData } from "@/components/game-how-to-play";
 
 const game = getGameBySlug("word-search");
 const featureCards = [
@@ -38,13 +39,7 @@ const featureCards = [
   },
 ];
 
-export const metadata = buildMetadata({
-  title: "Word Search",
-  description: game?.longDescription,
-  path: "/games/word-search",
-  image: game?.heroImage,
-  keywords: game?.keywords,
-});
+export const metadata = game ? buildGameMetadata(game) : {};
 
 export const dynamic = "force-dynamic";
 
@@ -74,6 +69,7 @@ export default async function WordSearchPage({
 
   return (
     <main className="page-shell py-14 sm:py-20">
+      <GameStructuredData game={game} />
       <section className="grid sm:gap-8 xl:items-start">
         <div className="space-y-8">
           <div className="space-y-5">
@@ -92,10 +88,13 @@ export default async function WordSearchPage({
             </div>
             <div className="space-y-4">
               <h1 className="display-font text-5xl font-bold leading-[0.96] text-base-content sm:text-6xl">
+                {mode === "daily" ? `Daily ${game.name}` : game.name}
+              </h1>
+              <p className="display-font text-2xl font-semibold leading-tight text-base-content/80">
                 {mode === "daily"
                   ? "Everyone sweeps the same hidden-word grid today."
                   : "Sweep the letter grid, trace the hidden words, and save the cleanest clears."}
-              </h1>
+              </p>
               <p className="max-w-3xl text-lg leading-8 text-base-content/80">
                 {mode === "daily"
                   ? "Daily Word Search uses one shared grid for everyone on the same date. Clear the whole list fast, avoid bad lines, and compete on that exact puzzle instead of a private random board."
@@ -104,7 +103,7 @@ export default async function WordSearchPage({
               <div className="flex flex-wrap gap-3">
                 <Link
                   href={classicHref}
-                  className={`btn rounded-full ${
+                  className={`btn ${
                     mode === "classic" ? "btn-primary" : "btn-secondary"
                   }`}
                 >
@@ -112,7 +111,7 @@ export default async function WordSearchPage({
                 </Link>
                 <Link
                   href={dailyHref}
-                  className={`btn rounded-full ${
+                  className={`btn ${
                     mode === "daily" ? "btn-primary" : "btn-secondary"
                   }`}
                 >
@@ -124,7 +123,7 @@ export default async function WordSearchPage({
 
           <GameCards items={featureCards} />
 
-          <section className="hidden sm:block card-surface rounded-[1.8rem] p-6 sm:p-7">
+          <section className="hidden sm:block card-surface rounded-2xl p-6 sm:p-7">
             <p className="section-kicker before:w-5">How it scores</p>
             <div className="mt-4 space-y-3 text-sm leading-7 text-base-content/78">
               <p>{game.scoreHook}</p>
@@ -139,6 +138,9 @@ export default async function WordSearchPage({
 
         <WordSearchGameShell mode={mode} dayKey={dayKey ?? undefined} />
       </section>
+      <div className="mt-10">
+        <GameHowToPlay game={game} />
+      </div>
     </main>
   );
 }

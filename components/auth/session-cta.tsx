@@ -20,12 +20,12 @@ function AuthenticatedSessionCta() {
       <>
         <Link
           href="/register"
-          className="btn btn-ghost hidden rounded-full border border-base-300/25 bg-white/35 xl:inline-flex"
+          className="btn btn-ghost btn-sm hidden xl:inline-flex"
         >
           <UserRoundPlus className="size-4" />
           Register
         </Link>
-        <Link href="/login" className="btn btn-primary rounded-full">
+        <Link href="/login" className="btn btn-primary btn-sm">
           <CircleUserRound className="size-4" />
           Login
         </Link>
@@ -34,7 +34,10 @@ function AuthenticatedSessionCta() {
   }
 
   return (
-    <Link href="/settings" className="btn btn-primary rounded-full">
+    <Link
+      href="/settings"
+      className="btn btn-ghost btn-sm border border-base-content/12"
+    >
       <CircleUserRound className="size-4" />
       {username}
     </Link>
@@ -47,12 +50,12 @@ export function SessionCta({ authEnabled }: SessionCtaProps) {
       <>
         <Link
           href="/register"
-          className="btn btn-ghost hidden rounded-full border border-base-300/25 bg-white/35 sm:inline-flex"
+          className="btn btn-ghost btn-sm hidden sm:inline-flex"
         >
           <UserRoundPlus className="size-4" />
           Register
         </Link>
-        <Link href="/login" className="btn btn-primary rounded-full">
+        <Link href="/login" className="btn btn-primary btn-sm">
           <CircleUserRound className="size-4" />
           Login
         </Link>

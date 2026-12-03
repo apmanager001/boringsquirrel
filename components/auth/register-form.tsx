@@ -229,7 +229,7 @@ export function RegisterForm({
   }
 
   return (
-    <div className="card-surface rounded-4xl p-6 sm:p-8">
+    <div className="card-surface rounded-2xl p-6 sm:p-8">
       <div className="space-y-2">
         <p className="section-kicker before:w-6">Register</p>
         <h2 className="display-font text-3xl font-semibold">
@@ -241,7 +241,7 @@ export function RegisterForm({
       </div>
 
       {!authEnabled ? (
-        <div className="mt-5 rounded-[1.4rem] bg-warning/80 px-4 py-3 text-sm leading-7 text-warning-content">
+        <div className="mt-5 rounded-xl bg-warning/80 px-4 py-3 text-sm leading-7 text-warning-content">
           We are having server issues. Please try signing in again later. If the
           problem persists, contact support.
         </div>
@@ -256,7 +256,7 @@ export function RegisterForm({
             id="username"
             value={username}
             onChange={(event) => setUsername(event.target.value)}
-            className="input w-full rounded-2xl border border-base-300/20 bg-white/60"
+            className="input w-full rounded-2xl border border-base-content/20 bg-surface/60"
             placeholder="squirrelsam"
             autoComplete="username"
           />
@@ -287,7 +287,7 @@ export function RegisterForm({
             id="displayName"
             value={displayName}
             onChange={(event) => setDisplayName(event.target.value)}
-            className="input w-full rounded-2xl border border-base-300/20 bg-white/60"
+            className="input w-full rounded-2xl border border-base-content/20 bg-surface/60"
             placeholder="Optional. Defaults to your username."
             autoComplete="off"
           />
@@ -306,7 +306,7 @@ export function RegisterForm({
             id="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="input w-full rounded-2xl border border-base-300/20 bg-white/60"
+            className="input w-full rounded-2xl border border-base-content/20 bg-surface/60"
             placeholder="you@example.com"
             autoComplete="email"
           />
@@ -324,7 +324,7 @@ export function RegisterForm({
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             type="password"
-            className="input w-full rounded-2xl border border-base-300/20 bg-white/60"
+            className="input w-full rounded-2xl border border-base-content/20 bg-surface/60"
             placeholder="At least 8 characters"
             autoComplete="new-password"
           />
@@ -335,7 +335,7 @@ export function RegisterForm({
 
         {message ? (
           <div
-            className={`rounded-[1.4rem] px-4 py-3 text-sm leading-7 ${
+            className={`rounded-xl px-4 py-3 text-sm leading-7 ${
               success
                 ? "bg-success/15 text-success"
                 : "bg-base-200/15 text-base-content/80"
@@ -349,7 +349,7 @@ export function RegisterForm({
           <button
             type="submit"
             disabled={pending || !authEnabled || !mailEnabled}
-            className="btn btn-primary rounded-full"
+            className="btn btn-primary"
           >
             {pending ? (
               <LoaderCircle className="size-4 animate-spin" />

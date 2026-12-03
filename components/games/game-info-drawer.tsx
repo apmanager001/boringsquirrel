@@ -113,9 +113,9 @@ export function GameInfoDrawerProvider({
             role="dialog"
             aria-modal="true"
             aria-label={drawerState.title}
-            className="fixed inset-y-0 right-0 z-80 flex w-4/5 max-w-md flex-col border-l border-base-300/14 bg-base-100/96 shadow-[0_28px_80px_rgba(15,25,12,0.28)] backdrop-blur-2xl"
+            className="fixed inset-y-0 right-0 z-80 flex w-4/5 max-w-md flex-col border-l border-base-content/14 bg-base-100/96 shadow-[0_28px_80px_rgba(15,25,12,0.28)] backdrop-blur-2xl"
           >
-            <div className="flex items-start justify-between gap-4 border-b border-base-300/12 px-5 py-5 sm:px-6">
+            <div className="flex items-start justify-between gap-4 border-b border-base-content/12 px-5 py-5 sm:px-6">
               <div>
                 <p className="section-kicker before:w-4">Game drawer</p>
                 <h2 className="display-font mt-3 text-3xl font-semibold text-base-content">
@@ -125,7 +125,7 @@ export function GameInfoDrawerProvider({
               <button
                 type="button"
                 onClick={closeDrawer}
-                className="inline-flex size-11 items-center justify-center rounded-full border border-base-300/16 bg-white/70 text-base-content/78 hover:bg-white hover:text-base-content"
+                className="inline-flex size-11 items-center justify-center rounded-full border border-base-content/16 bg-surface/70 text-base-content/78 hover:bg-surface hover:text-base-content"
                 aria-label="Close game information"
               >
                 <X className="size-5" />

@@ -54,10 +54,10 @@ function getWaffleCellClassName(
   }
 
   if (status === "blank") {
-    return "border-base-300/18 bg-white/45 text-base-content/52";
+    return "border-base-content/18 bg-surface/45 text-base-content/52";
   }
 
-  return "border-base-300/20 bg-base-100/80 text-base-content";
+  return "border-base-content/20 bg-base-100/80 text-base-content";
 }
 
 export function WaffleGame({
@@ -262,7 +262,7 @@ export function WaffleGame({
   } satisfies ScorePanelProps;
 
   return (
-    <div className="card-surface rounded-4xl p-4 sm:p-6">
+    <div className="card-surface rounded-2xl p-4 sm:p-6">
       <GameOverModal
         isComplete={status === "won" || status === "lost"}
         completionKey={runId}
@@ -290,7 +290,7 @@ export function WaffleGame({
             <button
               type="button"
               onClick={resetGame}
-              className="btn btn-secondary rounded-full"
+              className="btn btn-secondary"
             >
               <RefreshCcw className="size-4" />
               {isPending
@@ -304,7 +304,7 @@ export function WaffleGame({
           </div>
 
           <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
-            <div className="rounded-[1.75rem] border border-base-300/15 bg-base-100/55 p-4">
+            <div className="rounded-2xl border border-base-content/15 bg-base-100/55 p-4">
               <div className="mx-auto grid max-w-lg grid-cols-5 gap-2 sm:gap-3">
                 {Array.from({ length: 5 }, (_, row) =>
                   Array.from({ length: 5 }, (_, col) => {
@@ -312,7 +312,7 @@ export function WaffleGame({
                       return (
                         <div
                           key={`${row}-${col}`}
-                          className="aspect-square rounded-[1.1rem] border border-dashed border-base-300/10 bg-white/12"
+                          className="aspect-square rounded-xl border border-dashed border-base-content/10 bg-white/12"
                         />
                       );
                     }
@@ -333,7 +333,7 @@ export function WaffleGame({
                         key={`${row}-${col}`}
                         type="button"
                         onClick={() => handleCellSelection(row, col)}
-                        className={`flex aspect-square items-center justify-center rounded-[1.1rem] border text-2xl font-semibold uppercase transition sm:text-3xl ${getWaffleCellClassName(
+                        className={`flex aspect-square items-center justify-center rounded-xl border text-2xl font-semibold uppercase transition sm:text-3xl ${getWaffleCellClassName(
                           tileStatus,
                         )} ${selected ? "ring-2 ring-primary/45 ring-inset" : ""}`}
                       >
@@ -345,7 +345,7 @@ export function WaffleGame({
               </div>
 
               <div className="mt-5 grid gap-3 md:grid-cols-2">
-                <div className="rounded-[1.2rem] bg-base-100/72 p-4">
+                <div className="rounded-xl bg-base-100/72 p-4">
                   <p className="text-xs uppercase tracking-[0.28em] text-base-content/42">
                     Rows
                   </p>
@@ -356,7 +356,7 @@ export function WaffleGame({
                   </div>
                 </div>
 
-                <div className="rounded-[1.2rem] bg-base-100/72 p-4">
+                <div className="rounded-xl bg-base-100/72 p-4">
                   <p className="text-xs uppercase tracking-[0.28em] text-base-content/42">
                     Columns
                   </p>
@@ -369,7 +369,7 @@ export function WaffleGame({
               </div>
             </div>
 
-            <div className="rounded-[1.6rem] border border-base-300/15 bg-white/40 p-5">
+            <div className="rounded-2xl border border-base-content/15 bg-surface/40 p-5">
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <p className="section-kicker before:w-4">Run status</p>
@@ -385,12 +385,12 @@ export function WaffleGame({
               </p>
 
               {feedback ? (
-                <div className="mt-4 rounded-[1.2rem] border border-base-300/15 bg-base-100/75 px-4 py-3 text-sm leading-7 text-base-content/75">
+                <div className="mt-4 rounded-xl border border-base-content/15 bg-base-100/75 px-4 py-3 text-sm leading-7 text-base-content/75">
                   {feedback}
                 </div>
               ) : null}
 
-              <div className="mt-4 rounded-[1.2rem] bg-base-100/72 p-4 text-sm leading-7 text-base-content/72">
+              <div className="mt-4 rounded-xl bg-base-100/72 p-4 text-sm leading-7 text-base-content/72">
                 <p className="text-xs uppercase tracking-[0.3em] text-base-content/42">
                   Scoring note
                 </p>

@@ -223,9 +223,9 @@ function AdminSummaryCard({
   items,
 }: AdminSummaryCardProps) {
   return (
-    <div className="block card-surface rounded-3xl p-4 sm:rounded-4xl sm:p-6">
+    <div className="block card-surface rounded-2xl p-4 sm:rounded-2xl sm:p-6">
       <div className="flex items-center gap-2 sm:gap-3">
-        <span className="flex size-9 items-center justify-center rounded-2xl border border-base-300/12 bg-white/65 sm:size-11">
+        <span className="flex size-9 items-center justify-center rounded-2xl border border-base-content/12 bg-surface/65 sm:size-11">
           <Icon className={`size-4 sm:size-5 ${iconClassName}`} />
         </span>
         <p className="section-kicker text-[10px] before:w-3 sm:text-xs sm:before:w-4">
@@ -236,7 +236,7 @@ function AdminSummaryCard({
         {items.map((item) => (
           <div
             key={item.label}
-            className="flex items-end justify-between gap-4 border-b border-base-300/10 pb-3 last:border-b-0 last:pb-0"
+            className="flex items-end justify-between gap-4 border-b border-base-content/10 pb-3 last:border-b-0 last:pb-0"
           >
             <span className="text-xs font-semibold uppercase tracking-[0.16em] text-base-content/50">
               {item.label}
@@ -254,7 +254,7 @@ function AdminSummaryCard({
 function BlogInventoryList({ posts }: BlogInventoryListProps) {
   if (posts.length === 0) {
     return (
-      <div className="rounded-3xl border border-base-300/12 bg-white/45 px-5 py-4 text-sm leading-7 text-base-content/75">
+      <div className="rounded-2xl border border-base-content/12 bg-surface/45 px-5 py-4 text-sm leading-7 text-base-content/75">
         No blog posts are indexed yet. Add an MDX post under app/blog to
         populate this view.
       </div>
@@ -262,8 +262,8 @@ function BlogInventoryList({ posts }: BlogInventoryListProps) {
   }
 
   return (
-    <div className="overflow-hidden rounded-4xl border border-base-300/12 bg-white/50">
-      <div className="hidden border-b border-base-300/12 bg-white/65 px-5 py-4 md:grid md:grid-cols-[7rem_minmax(0,1.8fr)_9rem_9rem_6rem_6rem] md:items-center md:gap-4">
+    <div className="overflow-hidden rounded-2xl border border-base-content/12 bg-surface/50">
+      <div className="hidden border-b border-base-content/12 bg-surface/65 px-5 py-4 md:grid md:grid-cols-[7rem_minmax(0,1.8fr)_9rem_9rem_6rem_6rem] md:items-center md:gap-4">
         <p className="section-kicker before:w-4">Status</p>
         <p className="section-kicker before:w-4">Post</p>
         <p className="section-kicker before:w-4">Published</p>
@@ -272,7 +272,7 @@ function BlogInventoryList({ posts }: BlogInventoryListProps) {
         <p className="section-kicker before:w-4">Likes</p>
       </div>
 
-      <div className="divide-y divide-base-300/12">
+      <div className="divide-y divide-base-content/12">
         {posts.map((post) => {
           const isDraft = post.draft;
           const badgeClassName = isDraft ? "badge-warning" : "badge-success";
@@ -525,7 +525,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                 profileReportFilter,
               ) + `#admin-tabs`
             }
-              className={`btn btn-xs sm:btn-md sm:rounded-full px-5 w-20 h-12 sm:w-auto sm:h-auto ${
+              className={`btn btn-xs sm:btn-md sm: px-5 w-20 h-12 sm:w-auto sm:h-auto ${
                 isActive ? "btn-primary" : "btn-ghost"
               }`}
             >
@@ -538,7 +538,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
 
       <section className="sm:mt-6 grid gap-6 xl:grid-cols-[18rem_minmax(0,1fr)]">
         <aside className="space-y-6 xl:sticky xl:top-28 xl:self-start">
-          <div className="hidden lg:block card-surface rounded-4xl p-6">
+          <div className="hidden lg:block card-surface rounded-2xl p-6">
             <div className="flex items-center gap-3">
               <ShieldCheck className="size-5 text-success" />
               <h2 className="display-font text-2xl font-semibold">
@@ -561,7 +561,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
             </div>
           </div>
 
-          <div className="hidden lg:block card-surface rounded-4xl p-6">
+          <div className="hidden lg:block card-surface rounded-2xl p-6">
             <div className="flex items-center gap-3">
               <FileText className="size-5 text-base-content" />
               <h2 className="display-font text-2xl font-semibold">
@@ -608,7 +608,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
 
         <div className="space-y-6">
           {panelView === "blog" ? (
-            <div className="card-surface rounded-4xl p-6">
+            <div className="card-surface rounded-2xl p-6">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                 <div>
                   <p className="section-kicker before:w-5">
@@ -640,7 +640,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
             </div>
           ) : panelView === "messages" ? (
             <>
-              <div className="card-surface rounded-4xl p-6">
+              <div className="card-surface rounded-2xl p-6">
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                   <div>
                     <p className="section-kicker before:w-5">Contact inbox</p>
@@ -656,7 +656,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                         <Link
                           key={option.value}
                           href={getAdminMessageFilterHref(option.value)}
-                          className={`btn rounded-full px-5 ${
+                          className={`btn px-5 ${
                             isActive ? "btn-primary" : "btn-ghost"
                           }`}
                         >
@@ -677,12 +677,12 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
               </div>
 
               {!resolvedInbox.available ? (
-                <div className="card-surface rounded-4xl p-6 text-sm leading-7 text-base-content/78">
+                <div className="card-surface rounded-2xl p-6 text-sm leading-7 text-base-content/78">
                   Contact inbox data is unavailable because the database
                   connection is not ready in this environment.
                 </div>
               ) : resolvedInbox.messages.length === 0 ? (
-                <div className="card-surface rounded-4xl p-6 text-sm leading-7 text-base-content/78">
+                <div className="card-surface rounded-2xl p-6 text-sm leading-7 text-base-content/78">
                   {messageFilter === "unread"
                     ? "No unread contact messages are waiting for review."
                     : messageFilter === "read"
@@ -694,9 +694,9 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                   {resolvedInbox.messages.map((message) => (
                     <article
                       key={message.id}
-                      className={`card-surface rounded-4xl border p-6 ${
+                      className={`card-surface rounded-2xl border p-6 ${
                         message.isRead
-                          ? "border-base-300/12 bg-white/40"
+                          ? "border-base-content/12 bg-surface/40"
                           : "border-primary/18 bg-primary/6"
                       }`}
                     >
@@ -736,7 +736,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                             href={`mailto:${message.email}?subject=${encodeURIComponent(
                               `Re: ${message.subject}`,
                             )}`}
-                            className="btn btn-secondary rounded-full px-5"
+                            className="btn btn-secondary px-5"
                           >
                             <Mail className="size-4" />
                             Reply
@@ -777,7 +777,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                         </div>
                       </div>
 
-                      <div className="mt-5 rounded-3xl border border-base-300/12 bg-white/55 p-4">
+                      <div className="mt-5 rounded-2xl border border-base-content/12 bg-surface/55 p-4">
                         <p className="wrap-break-word whitespace-pre-wrap text-sm leading-7 text-base-content/82">
                           {message.message}
                         </p>
@@ -789,7 +789,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
 
               {resolvedInbox.available &&
               resolvedInbox.filteredCount > ADMIN_CONTACT_INBOX_LIMIT ? (
-                <div className="rounded-3xl border border-base-300/12 bg-white/45 px-5 py-4 text-sm leading-7 text-base-content/75">
+                <div className="rounded-2xl border border-base-content/12 bg-surface/45 px-5 py-4 text-sm leading-7 text-base-content/75">
                   The {messageViewLabel} currently shows the latest{" "}
                   {ADMIN_CONTACT_INBOX_LIMIT} of{" "}
                   {formatAdminNumber(resolvedInbox.filteredCount)} messages. If
@@ -800,7 +800,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
             </>
           ) : panelView === "profile-reports" ? (
             <>
-              <div className="card-surface rounded-4xl p-6">
+              <div className="card-surface rounded-2xl p-6">
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                   <div>
                     <p className="section-kicker before:w-5">
@@ -818,7 +818,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                         <Link
                           key={option.value}
                           href={getAdminProfileReportFilterHref(option.value)}
-                          className={`btn rounded-full px-5 ${
+                          className={`btn px-5 ${
                             isActive ? "btn-primary" : "btn-ghost"
                           }`}
                         >
@@ -839,12 +839,12 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
               </div>
 
               {!resolvedProfileReports.available ? (
-                <div className="card-surface rounded-4xl p-6 text-sm leading-7 text-base-content/78">
+                <div className="card-surface rounded-2xl p-6 text-sm leading-7 text-base-content/78">
                   Profile report data is unavailable because the database
                   connection is not ready in this environment.
                 </div>
               ) : resolvedProfileReports.reports.length === 0 ? (
-                <div className="card-surface rounded-4xl p-6 text-sm leading-7 text-base-content/78">
+                <div className="card-surface rounded-2xl p-6 text-sm leading-7 text-base-content/78">
                   {profileReportFilter === "open"
                     ? "No open profile reports are waiting for review."
                     : profileReportFilter === "reviewed"
@@ -872,9 +872,9 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                     return (
                       <article
                         key={report.id}
-                        className={`card-surface rounded-4xl border p-6 ${
+                        className={`card-surface rounded-2xl border p-6 ${
                           report.isRead
-                            ? "border-base-300/12 bg-white/40"
+                            ? "border-base-content/12 bg-surface/40"
                             : "border-warning/18 bg-warning/6"
                         }`}
                       >
@@ -935,13 +935,13 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                             !report.reportedUserIsBanned ? (
                               <Link
                                 href={profileHref}
-                                className="btn btn-secondary rounded-full px-5"
+                                className="btn btn-secondary px-5"
                               >
                                 <UserRound className="size-4" />
                                 View profile
                               </Link>
                             ) : (
-                              <span className="btn btn-ghost rounded-full px-5">
+                              <span className="btn btn-ghost px-5">
                                 <UserRound className="size-4" />
                                 Profile hidden
                               </span>
@@ -986,7 +986,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                           </div>
                         </div>
 
-                        <div className="mt-5 rounded-3xl border border-base-300/12 bg-white/55 p-4">
+                        <div className="mt-5 rounded-2xl border border-base-content/12 bg-surface/55 p-4">
                           <div className="space-y-3 text-sm leading-7 text-base-content/82">
                             <div className="flex items-center justify-between gap-4">
                               <span>Username</span>
@@ -1010,7 +1010,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                                 {handleEntries.map((entry) => (
                                   <span
                                     key={entry.label}
-                                    className="rounded-full border border-base-300/15 bg-white/70 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-base-content/72"
+                                    className="rounded-full border border-base-content/15 bg-surface/70 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-base-content/72"
                                   >
                                     {entry.label}: {entry.value}
                                   </span>
@@ -1028,7 +1028,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
               {resolvedProfileReports.available &&
               resolvedProfileReports.filteredCount >
                 ADMIN_PROFILE_REPORT_LIMIT ? (
-                <div className="rounded-3xl border border-base-300/12 bg-white/45 px-5 py-4 text-sm leading-7 text-base-content/75">
+                <div className="rounded-2xl border border-base-content/12 bg-surface/45 px-5 py-4 text-sm leading-7 text-base-content/75">
                   The {profileReportViewLabel} currently shows the latest{" "}
                   {ADMIN_PROFILE_REPORT_LIMIT} of{" "}
                   {formatAdminNumber(resolvedProfileReports.filteredCount)}{" "}
@@ -1039,7 +1039,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
             </>
           ) : (
             <>
-              <div className="card-surface rounded-4xl p-6">
+              <div className="card-surface rounded-2xl p-6">
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                   <div>
                     <p className="section-kicker before:w-5">
@@ -1057,7 +1057,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                         <Link
                           key={option.value}
                           href={getAdminCommentReportFilterHref(option.value)}
-                          className={`btn rounded-full px-5 ${
+                          className={`btn px-5 ${
                             isActive ? "btn-primary" : "btn-ghost"
                           }`}
                         >
@@ -1078,12 +1078,12 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
               </div>
 
               {!resolvedCommentReports.available ? (
-                <div className="card-surface rounded-4xl p-6 text-sm leading-7 text-base-content/78">
+                <div className="card-surface rounded-2xl p-6 text-sm leading-7 text-base-content/78">
                   Comment report data is unavailable because the database
                   connection is not ready in this environment.
                 </div>
               ) : resolvedCommentReports.reports.length === 0 ? (
-                <div className="card-surface rounded-4xl p-6 text-sm leading-7 text-base-content/78">
+                <div className="card-surface rounded-2xl p-6 text-sm leading-7 text-base-content/78">
                   {reportFilter === "open"
                     ? "No open comment reports are waiting for review."
                     : reportFilter === "reviewed"
@@ -1110,9 +1110,9 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                     return (
                       <article
                         key={report.id}
-                        className={`card-surface rounded-4xl border p-6 ${
+                        className={`card-surface rounded-2xl border p-6 ${
                           report.isRead
-                            ? "border-base-300/12 bg-white/40"
+                            ? "border-base-content/12 bg-surface/40"
                             : "border-warning/18 bg-warning/6"
                         }`}
                       >
@@ -1166,7 +1166,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                           <div className="flex flex-wrap gap-3">
                             <Link
                               href={commentHref}
-                              className="btn btn-secondary rounded-full px-5"
+                              className="btn btn-secondary px-5"
                             >
                               <Flag className="size-4" />
                               {report.commentExists
@@ -1218,7 +1218,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                           </div>
                         </div>
 
-                        <div className="mt-5 rounded-3xl border border-base-300/12 bg-white/55 p-4">
+                        <div className="mt-5 rounded-2xl border border-base-content/12 bg-surface/55 p-4">
                           <p className="wrap-break-word whitespace-pre-wrap text-sm leading-7 text-base-content/82">
                             {report.commentBody}
                           </p>
@@ -1232,7 +1232,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
               {resolvedCommentReports.available &&
               resolvedCommentReports.filteredCount >
                 ADMIN_BLOG_COMMENT_REPORT_LIMIT ? (
-                <div className="rounded-3xl border border-base-300/12 bg-white/45 px-5 py-4 text-sm leading-7 text-base-content/75">
+                <div className="rounded-2xl border border-base-content/12 bg-surface/45 px-5 py-4 text-sm leading-7 text-base-content/75">
                   The {reportViewLabel} currently shows the latest{" "}
                   {ADMIN_BLOG_COMMENT_REPORT_LIMIT} of{" "}
                   {formatAdminNumber(resolvedCommentReports.filteredCount)}{" "}

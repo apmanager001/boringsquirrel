@@ -32,7 +32,7 @@ export function ProfileReportBanButton({
       type="submit"
       disabled={pending || alreadyBanned}
       onClick={handleClick}
-      className={`btn rounded-full px-5 ${
+      className={`btn px-5 ${
         alreadyBanned ? "btn-ghost" : "btn-error"
       }`}
     >

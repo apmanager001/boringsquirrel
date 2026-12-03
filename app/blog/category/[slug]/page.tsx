@@ -106,7 +106,7 @@ export default async function CategoryPage({
                 className={
                   isActive
                     ? "rounded-full border border-base-content/20 bg-base-content px-3 py-1 text-sm font-medium text-base-100"
-                    : "rounded-full border border-base-300/20 bg-white/35 px-3 py-1 text-sm font-medium text-base-content/75 hover:bg-white/55"
+                    : "rounded-full border border-base-content/20 bg-surface/35 px-3 py-1 text-sm font-medium text-base-content/75 hover:bg-surface/55"
                 }
               >
                 {category.name} ({category.postCount})

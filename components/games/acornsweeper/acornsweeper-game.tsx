@@ -363,7 +363,7 @@ export function AcornSweeperGame() {
   }, [isOpen, openInfoDrawer]);
 
   return (
-    <div className="card-surface rounded-4xl p-4 sm:p-6">
+    <div className="card-surface rounded-2xl p-4 sm:p-6">
       <GameOverModal
         isComplete={isGameOver}
         completionKey={game.id}
@@ -414,10 +414,10 @@ export function AcornSweeperGame() {
                       key={difficulty}
                       type="button"
                       onClick={() => resetGame(difficulty)}
-                      className={`btn rounded-full btn-sm sm:btn-md ${
+                      className={`btn btn-sm sm:btn-md ${
                         active
                           ? "btn-primary"
-                          : "border border-base-300/20 bg-white/35 text-base-content hover:bg-white/55"
+                          : "border border-base-content/20 bg-surface/35 text-base-content hover:bg-surface/55"
                       }`}
                     >
                       {getAcornSweeperDifficultyConfig(difficulty).label}
@@ -428,7 +428,7 @@ export function AcornSweeperGame() {
               <button
                 type="button"
                 onClick={() => resetGame()}
-                className="btn-sm sm:btn-md btn btn-secondary rounded-full"
+                className="btn-sm sm:btn-md btn btn-secondary"
               >
                 <RefreshCcw className="size-4" />
                 {isPending ? "Scattering..." : "New field"}
@@ -449,8 +449,8 @@ export function AcornSweeperGame() {
             </div>
 
             <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_12rem] -mx-3 sm:mx-0">
-              <div className="rounded-[1.75rem] sm:border border-base-300/15 bg-base-100/55 sm:p-4">
-                <div className="mx-auto w-full max-w-176 overflow-hidden  border border-base-300/20 bg-white/55">
+              <div className="rounded-2xl sm:border border-base-content/15 bg-base-100/55 sm:p-4">
+                <div className="mx-auto w-full max-w-176 overflow-hidden  border border-base-content/20 bg-surface/55">
                   <div
                     className="grid"
                     style={{
@@ -469,21 +469,21 @@ export function AcornSweeperGame() {
                             event.preventDefault();
                             toggleFlag(rowIndex, colIndex);
                           }}
-                          className={`relative aspect-square min-w-0 border-r border-b border-base-300/16 transition ${
+                          className={`relative aspect-square min-w-0 border-r border-b border-base-content/16 transition ${
                             cell.revealed
                               ? cell.exploded
                                 ? "bg-error/20 ring-2 ring-error/35 ring-inset"
-                                : "bg-white/28"
+                                : "bg-surface/28"
                               : cell.flagged
                                 ? "bg-accent/10 hover:bg-accent/16"
                                 : "bg-base-100/78 hover:bg-base-100"
                           } ${
                             rowIndex === 0
-                              ? "border-t border-t-base-300/20"
+                              ? "border-t border-t-base-content/20"
                               : ""
                           } ${
                             colIndex === 0
-                              ? "border-l border-l-base-300/20"
+                              ? "border-l border-l-base-content/20"
                               : ""
                           }`}
                           aria-label={buildCellAriaLabel(
@@ -528,7 +528,7 @@ export function AcornSweeperGame() {
                 </div>
               </div>
 
-              <div className="rounded-3xl border border-base-300/15 bg-white/38 p-4">
+              <div className="rounded-2xl border border-base-content/15 bg-surface/38 p-4">
                 <div className="grid grid-cols-3 sm:grid-cols-1 gap-2">
                   <button
                     type="button"
@@ -541,7 +541,7 @@ export function AcornSweeperGame() {
                     className={`btn h-12 rounded-2xl ${
                       !game.flagMode
                         ? "btn-primary"
-                        : "border border-base-300/20 bg-base-100/75 hover:bg-base-100"
+                        : "border border-base-content/20 bg-base-100/75 hover:bg-base-100"
                     }`}
                   >
                     <Eye className="size-4" />
@@ -558,7 +558,7 @@ export function AcornSweeperGame() {
                     className={`btn h-12 rounded-2xl ${
                       game.flagMode
                         ? "btn-primary"
-                        : "border border-base-300/20 bg-base-100/75 hover:bg-base-100"
+                        : "border border-base-content/20 bg-base-100/75 hover:bg-base-100"
                     }`}
                   >
                     <Squirrel className="size-4" />
@@ -566,14 +566,14 @@ export function AcornSweeperGame() {
                   </button>
 
                   <div
-                    className="btn h-12 rounded-2xl border border-base-300/20 bg-base-100/75 hover:bg-base-100 tooltip tooltip-top tooltip-end"
+                    className="btn h-12 rounded-2xl border border-base-content/20 bg-base-100/75 hover:bg-base-100 tooltip tooltip-top tooltip-end"
                     data-tip="Right-click any hidden square to place or remove a squirrel. On touch screens, switch to Flag mode before tapping."
                   >
                     <Info className="text-info" />
                   </div>
                 </div>
 
-                <div className="mt-4 rounded-[1.2rem] bg-base-100/75 p-4 text-sm leading-7 text-base-content/74">
+                <div className="mt-4 rounded-xl bg-base-100/75 p-4 text-sm leading-7 text-base-content/74">
                   <div className="flex items-center gap-2 md:block">
                     <Nut className="size-4 min-w-10 text-secondary" />
                     Hidden acorns end the run.

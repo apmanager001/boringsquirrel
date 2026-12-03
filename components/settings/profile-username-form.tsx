@@ -207,7 +207,7 @@ export function ProfileUsernameForm({
     usernameFeedback.status === "taken";
 
   return (
-    <div className="mt-4 rounded-[1.4rem] border border-base-300/18 bg-base-100/55 p-4">
+    <div className="mt-4 rounded-xl border border-base-content/18 bg-base-100/55 p-4">
       <p className="text-sm leading-7 text-base-content/80">
         Current display name: {currentDisplayName}.
       </p>
@@ -227,7 +227,7 @@ export function ProfileUsernameForm({
               name="username"
               value={username}
               onChange={(event) => setUsername(event.target.value)}
-              className="input w-full rounded-2xl border border-base-300/20 bg-white/60"
+              className="input w-full rounded-2xl border border-base-content/20 bg-surface/60"
               placeholder="squirrelsam"
               autoComplete="username"
               spellCheck={false}
@@ -235,7 +235,7 @@ export function ProfileUsernameForm({
             <button
               type="submit"
               disabled={disableSubmit}
-              className="btn btn-primary rounded-full px-6"
+              className="btn btn-primary px-6"
             >
               {pending ? (
                 <LoaderCircle className="size-4 animate-spin" />
@@ -266,7 +266,7 @@ export function ProfileUsernameForm({
 
         {state.message ? (
           <div
-            className={`rounded-[1.4rem] px-4 py-3 text-sm leading-7 ${
+            className={`rounded-xl px-4 py-3 text-sm leading-7 ${
               state.status === "success"
                 ? "bg-success/15 text-success"
                 : "bg-error/15 text-error"

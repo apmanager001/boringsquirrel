@@ -41,7 +41,7 @@ export function AcornSweeperAboveBoard({
     );
 
   return (
-    <div className="rounded-[1.6rem] border border-base-300/15 bg-white/40 p-5">
+    <div className="rounded-2xl border border-base-content/15 bg-surface/40 p-5">
       <div className="grid gap-4 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1fr)_minmax(13rem,0.72fr)] lg:items-start">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
@@ -69,7 +69,7 @@ export function AcornSweeperAboveBoard({
           </p>
         </div>
 
-        <div className="min-w-0 border-t border-base-300/15 pt-4 lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0">
+        <div className="min-w-0 border-t border-base-content/15 pt-4 lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0">
           <div className="flex items-start gap-2 rounded-2xl bg-base-100/70 px-3 py-2.5">
             {statusIcon}
             <div className="min-w-0">
@@ -87,14 +87,14 @@ export function AcornSweeperAboveBoard({
           </p>
         </div>
 
-        <div className="flex h-full flex-col items-start justify-center gap-3 border-t border-base-300/15 pt-4 lg:items-end lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0">
+        <div className="flex h-full flex-col items-start justify-center gap-3 border-t border-base-content/15 pt-4 lg:items-end lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0">
           <button
             type="button"
             onClick={onToggleFlagMode}
-            className={`btn rounded-full ${
+            className={`btn ${
               game.flagMode
                 ? "btn-primary"
-                : "border border-base-300/20 bg-base-100/75 text-base-content hover:bg-base-100"
+                : "border border-base-content/20 bg-base-100/75 text-base-content hover:bg-base-100"
             }`}
           >
             <Squirrel className="size-4" />

@@ -174,7 +174,7 @@ export function ProfileReportFlag({ userId }: { userId: string }) {
       ? "border-error/25 bg-error/8 text-error"
       : statusTone === "success"
         ? "border-success/25 bg-success/8 text-success"
-        : "border-base-300/15 bg-white/55 text-base-content/72";
+        : "border-base-content/15 bg-surface/55 text-base-content/72";
   const buttonLabel = loading
     ? "Loading..."
     : reportState.alreadyReported
@@ -186,7 +186,7 @@ export function ProfileReportFlag({ userId }: { userId: string }) {
           : "Report profile";
 
   return (
-    <div className="card-surface rounded-[1.8rem] p-6">
+    <div className="card-surface rounded-2xl p-6">
       <div className="flex items-center gap-3">
         <Flag className="size-5 text-warning" />
         <h2 className="display-font text-2xl font-semibold">Report profile</h2>
@@ -199,7 +199,7 @@ export function ProfileReportFlag({ userId }: { userId: string }) {
 
       {statusMessage ? (
         <p
-          className={`mt-4 rounded-[1.2rem] border px-4 py-3 text-sm leading-7 ${statusClassName}`}
+          className={`mt-4 rounded-xl border px-4 py-3 text-sm leading-7 ${statusClassName}`}
         >
           {statusMessage}
         </p>
@@ -216,7 +216,7 @@ export function ProfileReportFlag({ userId }: { userId: string }) {
             !reportState.available
           }
           onClick={handleReport}
-          className="btn btn-error mt-5 rounded-full px-5"
+          className="btn btn-error mt-5 px-5"
         >
           {loading || submitPending ? (
             <LoaderCircle className="size-4 animate-spin" />

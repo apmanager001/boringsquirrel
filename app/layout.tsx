@@ -1,27 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, IBM_Plex_Mono, Sora } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import { AnalyticsScript } from "@/components/analytics-script";
 import { MobileSiteDock } from "@/components/mobile-site-dock";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { themeInitScript } from "@/lib/theme";
 import { hasBetterAuthConfig } from "@/lib/env";
 import { absoluteUrl, siteConfig } from "@/lib/site";
 import "./globals.css";
 
-const sora = Sora({
-  variable: "--font-sora",
+const geist = Geist({
+  variable: "--font-geist",
   subsets: ["latin"],
 });
 
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
   subsets: ["latin"],
-});
-
-const ibmPlexMono = IBM_Plex_Mono({
-  variable: "--font-ibm-plex-mono",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {
@@ -37,7 +32,11 @@ export const metadata: Metadata = {
   publisher: siteConfig.name,
   keywords: siteConfig.defaultKeywords,
   alternates: {
-    canonical: "/",
+    types: {
+      "application/rss+xml": [
+        { url: "/rss.xml", title: `${siteConfig.name} blog` },
+      ],
+    },
   },
   category: "games",
   verification: siteConfig.googleSiteVerification
@@ -70,8 +69,10 @@ export const metadata: Metadata = {
     locale: "en_US",
     images: [
       {
-        url: absoluteUrl(siteConfig.ogImage),
-        alt: `${siteConfig.name} logo`,
+        url: absoluteUrl(siteConfig.shareImage),
+        width: 1200,
+        height: 630,
+        alt: `${siteConfig.name}: free browser games and daily puzzles`,
       },
     ],
   },
@@ -79,13 +80,16 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: siteConfig.name,
     description: siteConfig.description,
-    images: [absoluteUrl(siteConfig.ogImage)],
+    images: [absoluteUrl(siteConfig.shareImage)],
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#a7de83",
-  colorScheme: "light",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#faf8f5" },
+    { media: "(prefers-color-scheme: dark)", color: "#141210" },
+  ],
+  colorScheme: "light dark",
 };
 
 export default function RootLayout({
@@ -107,14 +111,18 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-theme="boringsquirrel"
       data-scroll-behavior="smooth"
-      className={`${sora.variable} ${fraunces.variable} ${ibmPlexMono.variable} h-full antialiased`}
+      className={`${geist.variable} ${geistMono.variable} h-full antialiased`}
+      // data-theme is set by themeInitScript before paint, so it differs from the server HTML.
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body className="min-h-full font-sans text-base-content">
         <div className="flex min-h-screen flex-col">
           <SiteHeader />
-          <div className="flex-1 pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-0">
+          <div className="flex-1 pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-0">
             {children}
           </div>
           <SiteFooter />

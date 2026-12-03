@@ -92,7 +92,7 @@ export function VerifyEmailView({
   }, [authEnabled, callbackURL, router, token]);
 
   return (
-    <div className="card-surface rounded-4xl p-8 text-center sm:p-10">
+    <div className="card-surface rounded-2xl p-8 text-center sm:p-10">
       <div className="mx-auto flex max-w-xl flex-col items-center gap-4">
         {state === "pending" ? (
           <LoaderCircle className="size-8 animate-spin text-primary" />
@@ -114,12 +114,12 @@ export function VerifyEmailView({
 
         {state === "error" ? (
           <div className="flex flex-wrap justify-center gap-3 pt-3">
-            <Link href="/login" className="btn btn-primary rounded-full">
+            <Link href="/login" className="btn btn-primary">
               Back to login
             </Link>
             <Link
               href="/register"
-              className="btn btn-ghost rounded-full border border-base-300/20 bg-white/35"
+              className="btn btn-ghost border border-base-content/20 bg-surface/35"
             >
               Create account again
             </Link>

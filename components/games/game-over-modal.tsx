@@ -54,6 +54,10 @@ export function GameOverModal({
     };
 
     const originalOverflow = document.body.style.overflow;
+    const previouslyFocused =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
     const frameId = window.requestAnimationFrame(() => {
       closeButtonRef.current?.focus();
     });
@@ -65,6 +69,13 @@ export function GameOverModal({
       document.body.style.overflow = originalOverflow;
       window.cancelAnimationFrame(frameId);
       window.removeEventListener("keydown", handleKeyDown);
+      // Hand focus back to where the player was, if that control still works.
+      if (
+        previouslyFocused?.isConnected &&
+        !previouslyFocused.matches(":disabled")
+      ) {
+        previouslyFocused.focus();
+      }
     };
   }, [completionKey, isOpen]);
 
@@ -86,9 +97,9 @@ export function GameOverModal({
             role="dialog"
             aria-modal="true"
             aria-label={`${gameLabel} game over summary`}
-            className="flex max-h-[min(92vh,56rem)] w-full max-w-5xl flex-col overflow-hidden rounded-4xl border border-base-300/80 bg-base-100/96 shadow-[0_28px_80px_rgba(15,25,12,0.28)] backdrop-blur-2xl"
+            className="flex max-h-[min(92vh,56rem)] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-base-content/10 bg-base-100 shadow-2xl"
           >
-            <div className="border-b border-base-300/12 px-5 py-5 sm:px-6">
+            <div className="border-b border-base-content/12 px-5 py-5 sm:px-6">
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
                   <p className="section-kicker before:w-4">Run complete</p>
@@ -103,7 +114,7 @@ export function GameOverModal({
                   ref={closeButtonRef}
                   type="button"
                   onClick={() => setDismissedCompletionKey(completionKey)}
-                  className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-base-300/16 bg-white/70 text-base-content/78 hover:bg-white hover:text-base-content cursor-pointer"
+                  className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-base-content/16 bg-surface/70 text-base-content/78 hover:bg-surface hover:text-base-content cursor-pointer"
                   aria-label={`Close ${gameLabel} game over summary`}
                 >
                   <X className="size-5" />
@@ -122,11 +133,11 @@ export function GameOverModal({
               </div>
             </div>
 
-            <div className="flex flex-col-reverse gap-3 border-t border-base-300/12 px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
+            <div className="flex flex-col-reverse gap-3 border-t border-base-content/12 px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
               <button
                 type="button"
                 onClick={() => setDismissedCompletionKey(completionKey)}
-                className="btn rounded-full border border-base-300/20 bg-base-100/75 hover:bg-base-100"
+                className="btn border border-base-content/20 bg-base-100/75 hover:bg-base-100"
               >
                 Back to game
               </button>
@@ -137,7 +148,7 @@ export function GameOverModal({
                     setDismissedCompletionKey(completionKey);
                     onRestart();
                   }}
-                  className="btn btn-primary rounded-full"
+                  className="btn btn-primary"
                 >
                   <RefreshCcw className="size-4" />
                   {restartLabel}

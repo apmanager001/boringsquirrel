@@ -126,8 +126,8 @@ export function ScorePanel({
     resolvedCallbackPath,
   )}`;
   const cardClassName = compact
-    ? "rounded-[1.35rem] border border-base-300/15 bg-white/55 p-4"
-    : "rounded-[1.6rem] border border-base-300/15 bg-white/40 p-5";
+    ? "rounded-xl border border-base-content/15 bg-surface/55 p-4"
+    : "rounded-2xl border border-base-content/15 bg-surface/40 p-5";
   const headingClassName = compact
     ? "display-font text-xl font-semibold"
     : "display-font text-2xl font-semibold";
@@ -138,8 +138,8 @@ export function ScorePanel({
     ? "mt-3 text-sm leading-7 text-base-content/78"
     : "mt-4 text-sm leading-7 text-base-content/78";
   const infoCardClassName = compact
-    ? "mt-3 rounded-[1.05rem] bg-base-100/72 p-3"
-    : "mt-4 rounded-[1.2rem] bg-base-100/72 p-4";
+    ? "mt-3 rounded-xl bg-base-100/72 p-3"
+    : "mt-4 rounded-xl bg-base-100/72 p-4";
   const infoLabelClassName = compact
     ? "text-[0.65rem] uppercase tracking-[0.26em] text-base-content/45"
     : "text-xs uppercase tracking-[0.3em] text-base-content/45";
@@ -147,8 +147,8 @@ export function ScorePanel({
     ? "display-font mt-2 text-2xl font-semibold text-base-content"
     : "display-font mt-2 text-3xl font-semibold text-base-content";
   const feedbackClassName = compact
-    ? "mt-3 rounded-[1.05rem] border border-base-300/20 bg-white/50 px-4 py-3 text-sm leading-7 text-base-content/78"
-    : "mt-4 rounded-[1.2rem] border border-base-300/20 bg-white/50 px-4 py-3 text-sm leading-7 text-base-content/78";
+    ? "mt-3 rounded-xl border border-base-content/20 bg-surface/50 px-4 py-3 text-sm leading-7 text-base-content/78"
+    : "mt-4 rounded-xl border border-base-content/20 bg-surface/50 px-4 py-3 text-sm leading-7 text-base-content/78";
   const leaderboardListClassName = compact
     ? "mt-4 space-y-2"
     : "mt-5 space-y-3";
@@ -260,7 +260,7 @@ export function ScorePanel({
                 type="button"
                 onClick={handleSaveScore}
                 disabled={submitPending}
-                className="btn btn-primary w-full rounded-full"
+                className="btn btn-primary w-full"
               >
                 {submitPending ? (
                   <LoaderCircle className="size-4 animate-spin" />
@@ -274,7 +274,7 @@ export function ScorePanel({
                     }`}
               </button>
             ) : (
-              <div className="rounded-[1.2rem] border border-base-300/20 bg-white/50 px-4 py-3 text-sm leading-7 text-base-content/78">
+              <div className="rounded-xl border border-base-content/20 bg-surface/50 px-4 py-3 text-sm leading-7 text-base-content/78">
                 Keep pushing. This run did not beat your {bestLabel} of{" "}
                 {currentBest?.score ?? 0}.
               </div>
@@ -283,7 +283,7 @@ export function ScorePanel({
         ) : scoreboard?.authState === "guest" ? (
           <Link
             href={loginHref}
-            className="btn btn-primary w-full rounded-full"
+            className="btn btn-primary w-full"
           >
             <LogIn className="size-4" />
             Log in to save scores
@@ -291,7 +291,7 @@ export function ScorePanel({
         ) : scoreboard?.authState === "unverified" ? (
           <Link
             href="/settings"
-            className="btn btn-secondary w-full rounded-full"
+            className="btn btn-secondary w-full"
           >
             <ShieldCheck className="size-4" />
             Verify email to save
@@ -302,7 +302,7 @@ export function ScorePanel({
       {showLeaderboard ? (
         <div className={leaderboardListClassName}>
           {loading ? (
-            <div className="flex items-center gap-3 rounded-[1.2rem] border border-base-300/15 bg-white/45 px-4 py-3 text-sm text-base-content/70">
+            <div className="flex items-center gap-3 rounded-xl border border-base-content/15 bg-surface/45 px-4 py-3 text-sm text-base-content/70">
               <LoaderCircle className="size-4 animate-spin" />
               Loading scores...
             </div>
@@ -316,10 +316,10 @@ export function ScorePanel({
               return (
                 <div
                   key={`${entry.rank}-${entry.username}`}
-                  className={`flex items-center justify-between gap-4 rounded-[1.3rem] border px-4 py-3 ${
+                  className={`flex items-center justify-between gap-4 rounded-xl border px-4 py-3 ${
                     entry.isViewer
                       ? "border-primary/30 bg-primary/10"
-                      : "border-base-300/15 bg-base-100/75"
+                      : "border-base-content/15 bg-base-100/75"
                   }`}
                 >
                   <div className="min-w-0">
@@ -342,7 +342,7 @@ export function ScorePanel({
               );
             })
           ) : (
-            <div className="rounded-[1.2rem] border border-dashed border-base-300/20 bg-white/30 px-4 py-4 text-sm leading-7 text-base-content/72">
+            <div className="rounded-xl border border-dashed border-base-content/20 bg-surface/30 px-4 py-4 text-sm leading-7 text-base-content/72">
               No verified scores have been saved for {scopeName} yet.
             </div>
           )}

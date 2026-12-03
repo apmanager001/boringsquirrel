@@ -117,7 +117,7 @@ export function ResetPasswordForm({
 
   if (fallbackMessage) {
     return (
-      <div className="card-surface rounded-4xl p-8 text-center sm:p-10">
+      <div className="card-surface rounded-2xl p-8 text-center sm:p-10">
         <div className="mx-auto flex max-w-xl flex-col items-center gap-4">
           <MailX className="size-8 text-error" />
           <div className="space-y-3">
@@ -132,13 +132,13 @@ export function ResetPasswordForm({
           <div className="flex flex-wrap justify-center gap-3 pt-3">
             <Link
               href={forgotPasswordHref}
-              className="btn btn-primary rounded-full"
+              className="btn btn-primary"
             >
               Request another link
             </Link>
             <Link
               href={loginHref}
-              className="btn btn-ghost rounded-full border border-base-300/20 bg-white/35"
+              className="btn btn-ghost border border-base-content/20 bg-surface/35"
             >
               Back to login
             </Link>
@@ -149,7 +149,7 @@ export function ResetPasswordForm({
   }
 
   return (
-    <div className="card-surface rounded-4xl p-6 sm:p-8">
+    <div className="card-surface rounded-2xl p-6 sm:p-8">
       <div className="space-y-2">
         <p className="section-kicker before:w-6">Choose a new password</p>
         <h2 className="display-font text-3xl font-semibold">
@@ -171,7 +171,7 @@ export function ResetPasswordForm({
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             type="password"
-            className="input w-full rounded-2xl border border-base-300/20 bg-white/60"
+            className="input w-full rounded-2xl border border-base-content/20 bg-surface/60"
             placeholder="Choose a strong password"
             autoComplete="new-password"
           />
@@ -189,7 +189,7 @@ export function ResetPasswordForm({
             value={confirmPassword}
             onChange={(event) => setConfirmPassword(event.target.value)}
             type="password"
-            className="input w-full rounded-2xl border border-base-300/20 bg-white/60"
+            className="input w-full rounded-2xl border border-base-content/20 bg-surface/60"
             placeholder="Re-enter your new password"
             autoComplete="new-password"
           />
@@ -201,7 +201,7 @@ export function ResetPasswordForm({
         </label>
 
         {message ? (
-          <div className="rounded-[1.4rem] bg-base-200/15 px-4 py-3 text-sm leading-7 text-base-content/80">
+          <div className="rounded-xl bg-base-200/15 px-4 py-3 text-sm leading-7 text-base-content/80">
             {message}
           </div>
         ) : null}
@@ -210,7 +210,7 @@ export function ResetPasswordForm({
           <button
             type="submit"
             disabled={pending}
-            className="btn btn-primary rounded-full"
+            className="btn btn-primary"
           >
             {pending ? (
               <LoaderCircle className="size-4 animate-spin" />
@@ -221,7 +221,7 @@ export function ResetPasswordForm({
           </button>
           <Link
             href={loginHref}
-            className="btn btn-ghost rounded-full border border-base-300/20 bg-white/35"
+            className="btn btn-ghost border border-base-content/20 bg-surface/35"
           >
             Back to login
           </Link>

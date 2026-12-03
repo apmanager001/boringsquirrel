@@ -78,7 +78,7 @@ export default async function LeaderboardPage() {
         {leaderboardSections.map(({ game, scoreboard }) => (
           <article
             key={game.slug}
-            className="card-surface min-w-0 rounded-[1.8rem] p-6 sm:p-7"
+            className="card-surface min-w-0 rounded-2xl p-6 sm:p-7"
           >
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
               <div className="max-w-3xl">
@@ -98,7 +98,7 @@ export default async function LeaderboardPage() {
                 </div>
                 <Link
                   href={`/games/${game.slug}`}
-                  className="btn btn-secondary rounded-full"
+                  className="btn btn-secondary"
                 >
                   Play {game.name}
                 </Link>
@@ -106,29 +106,29 @@ export default async function LeaderboardPage() {
             </div>
 
             {!scoreboard.available ? (
-              <div className="mt-6 rounded-[1.4rem] border border-base-300/15 bg-white/45 px-5 py-4 text-sm leading-7 text-base-content/78">
+              <div className="mt-6 rounded-xl border border-base-content/15 bg-surface/45 px-5 py-4 text-sm leading-7 text-base-content/78">
                 Score saving is unavailable right now, so this table cannot be
                 loaded.
               </div>
             ) : scoreboard.leaderboard.length === 0 ? (
-              <div className="mt-6 rounded-[1.4rem] border border-base-300/15 bg-white/45 px-5 py-4 text-sm leading-7 text-base-content/78">
+              <div className="mt-6 rounded-xl border border-base-content/15 bg-surface/45 px-5 py-4 text-sm leading-7 text-base-content/78">
                 No verified scores have been saved for {game.name} yet.
               </div>
             ) : (
-              <div className="mt-6 max-w-full overflow-x-auto rounded-[1.4rem] border border-base-300/15 bg-white/45">
+              <div className="mt-6 max-w-full overflow-x-auto rounded-xl border border-base-content/15 bg-surface/45">
                 <table className="w-full min-w-160 border-separate border-spacing-0 md:min-w-176">
                   <thead>
                     <tr>
-                      <th className="border-b border-base-300/15 px-4 py-3 text-left text-xs font-semibold uppercase tracking-[0.24em] text-base-content/45">
+                      <th className="border-b border-base-content/15 px-4 py-3 text-left text-xs font-semibold uppercase tracking-[0.24em] text-base-content/45">
                         Rank
                       </th>
-                      <th className="border-b border-base-300/15 px-4 py-3 text-left text-xs font-semibold uppercase tracking-[0.24em] text-base-content/45">
+                      <th className="border-b border-base-content/15 px-4 py-3 text-left text-xs font-semibold uppercase tracking-[0.24em] text-base-content/45">
                         Username
                       </th>
-                      <th className="border-b border-base-300/15 px-4 py-3 text-left text-xs font-semibold uppercase tracking-[0.24em] text-base-content/45">
+                      <th className="border-b border-base-content/15 px-4 py-3 text-left text-xs font-semibold uppercase tracking-[0.24em] text-base-content/45">
                         Details
                       </th>
-                      <th className="border-b border-base-300/15 px-4 py-3 text-right text-xs font-semibold uppercase tracking-[0.24em] text-base-content/45">
+                      <th className="border-b border-base-content/15 px-4 py-3 text-right text-xs font-semibold uppercase tracking-[0.24em] text-base-content/45">
                         Score
                       </th>
                     </tr>
@@ -146,10 +146,10 @@ export default async function LeaderboardPage() {
 
                       return (
                         <tr key={`${game.slug}-${entry.userId}`}>
-                          <td className="border-b border-base-300/12 px-4 py-4 text-sm font-semibold text-base-content/65 last:border-b-0">
+                          <td className="border-b border-base-content/12 px-4 py-4 text-sm font-semibold text-base-content/65 last:border-b-0">
                             #{entry.rank}
                           </td>
-                          <td className="border-b border-base-300/12 px-4 py-4  last:border-b-0">
+                          <td className="border-b border-base-content/12 px-4 py-4  last:border-b-0">
                             <Link
                               href={`/profile/${encodeURIComponent(entry.userId)}`}
                               className="font-semibold text-base-content transition hover:text-primary"
@@ -162,13 +162,13 @@ export default async function LeaderboardPage() {
                               </p>
                             ) : null} */}
                           </td>
-                          <td className="border-b border-base-300/12 px-4 py-4 text-sm leading-7 text-base-content/75 last:border-b-0">
+                          <td className="border-b border-base-content/12 px-4 py-4 text-sm leading-7 text-base-content/75 last:border-b-0">
                             <p>{detailText || "Verified score on file."}</p>
                             <p className="mt-1 text-xs uppercase tracking-[0.2em] text-base-content/45">
                               Updated {formatDate(entry.updatedAt)}
                             </p>
                           </td>
-                          <td className="border-b border-base-300/12 px-4 py-4 text-right align-top last:border-b-0">
+                          <td className="border-b border-base-content/12 px-4 py-4 text-right align-top last:border-b-0">
                             <span className="display-font text-3xl font-semibold text-base-content">
                               {entry.score}
                             </span>

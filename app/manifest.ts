@@ -5,11 +5,11 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Boring Squirrel",
     short_name: "Boring Squirrel",
     description:
-      "SEO-first browser games, puzzle prototypes, and blog posts about playful web building.",
+      "Free browser games, daily word puzzles and real leaderboards.",
     start_url: "/",
     display: "standalone",
-    background_color: "#a7de83",
-    theme_color: "#a7de83",
+    background_color: "#faf8f5",
+    theme_color: "#faf8f5",
     icons: [
       {
         src: "/squirrelglasses.webp",

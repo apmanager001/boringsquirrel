@@ -80,7 +80,7 @@ export function ContactForm({
   }
 
   return (
-    <form action={formAction} className="card-surface rounded-4xl p-6 sm:p-8">
+    <form action={formAction} className="card-surface rounded-2xl p-6 sm:p-8">
       <div className="grid gap-5 sm:grid-cols-2">
         <label className="grid gap-2">
           <span className="text-sm font-semibold text-base-content/75">
@@ -89,7 +89,7 @@ export function ContactForm({
           <input
             name="name"
             type="text"
-            className="input w-full rounded-2xl border border-base-300/20 bg-white/60"
+            className="input w-full rounded-2xl border border-base-content/20 bg-surface/60"
             placeholder="Your name"
             required
           />
@@ -105,7 +105,7 @@ export function ContactForm({
           <input
             name="email"
             type="email"
-            className="input w-full rounded-2xl border border-base-300/20 bg-white/60"
+            className="input w-full rounded-2xl border border-base-content/20 bg-surface/60"
             placeholder="you@example.com"
             required
           />
@@ -122,7 +122,7 @@ export function ContactForm({
         <input
           name="subject"
           type="text"
-          className="input w-full rounded-2xl border border-base-300/20 bg-white/60"
+          className="input w-full rounded-2xl border border-base-content/20 bg-surface/60"
           placeholder="What do you want to talk about?"
           required
         />
@@ -138,7 +138,7 @@ export function ContactForm({
         <textarea
           name="message"
           rows={7}
-          className="textarea w-full rounded-[1.4rem] border border-base-300/20 bg-white/60"
+          className="textarea w-full rounded-xl border border-base-content/20 bg-surface/60"
           placeholder="Tell me what you need, what you are building, or what you want to see next on the site."
           required
           minLength={20}
@@ -161,7 +161,7 @@ export function ContactForm({
 
       {state.message ? (
         <div
-          className={`mt-5 rounded-[1.4rem] px-4 py-3 text-sm leading-7 ${
+          className={`mt-5 rounded-xl px-4 py-3 text-sm leading-7 ${
             state.status === "success"
               ? "bg-success/15 text-success"
               : "bg-error/15 text-error"
@@ -175,7 +175,7 @@ export function ContactForm({
         <button
           type="submit"
           disabled={pending || (Boolean(turnstileSiteKey) && !turnstileToken)}
-          className="btn btn-primary rounded-full px-6"
+          className="btn btn-primary px-6"
         >
           <Send className="size-4" />
           {pending ? "Sending..." : "Send message"}

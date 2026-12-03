@@ -1,7 +1,8 @@
 import { Nut, Squirrel, Trophy } from "lucide-react";
 import GameCards from "@/components/games/gameCards";
 import { AcornSweeperGameShell } from "@/components/games/acornsweeper/acornsweeper-game-shell";
-import { buildMetadata, getGameBySlug } from "@/lib/site";
+import { buildGameMetadata, getGameBySlug } from "@/lib/site";
+import { GameHowToPlay, GameStructuredData } from "@/components/game-how-to-play";
 
 const game = getGameBySlug("acornsweeper");
 const featureCards = [
@@ -31,13 +32,7 @@ const featureCards = [
   },
 ];
 
-export const metadata = buildMetadata({
-  title: "AcornSweeper",
-  description: game?.longDescription,
-  path: "/games/acornsweeper",
-  image: game?.heroImage,
-  keywords: game?.keywords,
-});
+export const metadata = game ? buildGameMetadata(game) : {};
 
 export default function AcornSweeperPage() {
   if (!game) {
@@ -46,6 +41,7 @@ export default function AcornSweeperPage() {
 
   return (
     <main className="page-shell py-14 sm:py-20">
+      <GameStructuredData game={game} />
       <section className="grid sm:gap-8 xl:items-start">
         <div className="space-y-8">
           <div className="space-y-5">
@@ -58,8 +54,11 @@ export default function AcornSweeperPage() {
             </div>
             <div className="space-y-4">
               <h1 className="display-font text-5xl font-bold leading-[0.96] text-base-content sm:text-6xl">
-                Sweep the field, mark the acorns, and save the cleanest clears.
+                {game.name}
               </h1>
+              <p className="display-font text-2xl font-semibold leading-tight text-base-content/80">
+                Sweep the field, mark the acorns, and save the cleanest clears.
+              </p>
               <p className="max-w-3xl text-lg leading-8 text-base-content/80">
                 {game.longDescription}
               </p>
@@ -68,7 +67,7 @@ export default function AcornSweeperPage() {
 
           <GameCards items={featureCards} />
 
-          <section className="hidden sm:block card-surface rounded-[1.8rem] p-6 sm:p-7">
+          <section className="hidden sm:block card-surface rounded-2xl p-6 sm:p-7">
             <p className="section-kicker before:w-5">How it scores</p>
             <div className="mt-4 space-y-3 text-sm leading-7 text-base-content/78">
               <p>{game.scoreHook}</p>
@@ -83,6 +82,9 @@ export default function AcornSweeperPage() {
 
         <AcornSweeperGameShell />
       </section>
+      <div className="mt-10">
+        <GameHowToPlay game={game} />
+      </div>
     </main>
   );
 }

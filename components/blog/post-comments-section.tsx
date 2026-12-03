@@ -242,7 +242,7 @@ export function PostCommentsSection({ slug }: { slug: string }) {
   }
 
   return (
-    <section className="card-surface rounded-4xl p-6 sm:p-8" id="comments">
+    <section className="card-surface rounded-2xl p-6 sm:p-8" id="comments">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <p className="section-kicker before:w-6">Discussion</p>
@@ -252,13 +252,13 @@ export function PostCommentsSection({ slug }: { slug: string }) {
             comment for admin review.
           </p>
         </div>
-        <div className="inline-flex items-center gap-2 rounded-full border border-base-300/18 bg-white/50 px-4 py-2 text-sm font-semibold text-base-content/75">
+        <div className="inline-flex items-center gap-2 rounded-full border border-base-content/18 bg-surface/50 px-4 py-2 text-sm font-semibold text-base-content/75">
           <MessageSquare className="size-4 text-primary" />
           {loading ? "Loading..." : thread.comments.length}
         </div>
       </div>
 
-      <div className="mt-6 rounded-[1.6rem] border border-base-300/18 bg-white/45 p-4 sm:p-5">
+      <div className="mt-6 rounded-2xl border border-base-content/18 bg-surface/45 p-4 sm:p-5">
         {thread.available && thread.authState === "verified" ? (
           <form onSubmit={handleSubmit} className="space-y-4">
             <label htmlFor="comment-body" className="grid gap-2">
@@ -271,7 +271,7 @@ export function PostCommentsSection({ slug }: { slug: string }) {
                 onChange={(event) => setCommentBody(event.target.value)}
                 rows={4}
                 maxLength={BLOG_COMMENT_MAX_LENGTH}
-                className="textarea min-h-32 w-full rounded-[1.35rem] border border-base-300/20 bg-white/75"
+                className="textarea min-h-32 w-full rounded-xl border border-base-content/20 bg-surface/75"
                 placeholder="Share your thoughts on the post."
               />
             </label>
@@ -282,7 +282,7 @@ export function PostCommentsSection({ slug }: { slug: string }) {
               <button
                 type="submit"
                 disabled={submitPending}
-                className="btn btn-primary rounded-full"
+                className="btn btn-primary"
               >
                 {submitPending ? (
                   <LoaderCircle className="size-4 animate-spin" />
@@ -300,7 +300,7 @@ export function PostCommentsSection({ slug }: { slug: string }) {
             </p>
             <Link
               href={`/login?callbackURL=${encodeURIComponent(callbackURL)}`}
-              className="btn btn-primary rounded-full"
+              className="btn btn-primary"
             >
               Sign in to comment
             </Link>
@@ -311,7 +311,7 @@ export function PostCommentsSection({ slug }: { slug: string }) {
               Verify your email in settings before posting comments. You can
               still report comments for review while signed in.
             </p>
-            <Link href="/settings" className="btn btn-secondary rounded-full">
+            <Link href="/settings" className="btn btn-secondary">
               Verify in settings
             </Link>
           </div>
@@ -324,7 +324,7 @@ export function PostCommentsSection({ slug }: { slug: string }) {
 
       {statusMessage ? (
         <div
-          className={`mt-4 rounded-[1.4rem] px-4 py-3 text-sm leading-7 ${
+          className={`mt-4 rounded-xl px-4 py-3 text-sm leading-7 ${
             statusTone === "success"
               ? "bg-success/15 text-success"
               : statusTone === "error"
@@ -338,11 +338,11 @@ export function PostCommentsSection({ slug }: { slug: string }) {
 
       <div className="mt-8 space-y-4">
         {loading ? (
-          <div className="rounded-[1.6rem] border border-base-300/18 bg-white/40 px-5 py-4 text-sm leading-7 text-base-content/72">
+          <div className="rounded-2xl border border-base-content/18 bg-surface/40 px-5 py-4 text-sm leading-7 text-base-content/72">
             Loading comments...
           </div>
         ) : thread.comments.length === 0 ? (
-          <div className="rounded-[1.6rem] border border-base-300/18 bg-white/40 px-5 py-4 text-sm leading-7 text-base-content/72">
+          <div className="rounded-2xl border border-base-content/18 bg-surface/40 px-5 py-4 text-sm leading-7 text-base-content/72">
             No comments yet. Be the first to leave one.
           </div>
         ) : (
@@ -358,7 +358,7 @@ export function PostCommentsSection({ slug }: { slug: string }) {
               <article
                 key={comment.id}
                 id={`comment-${comment.id}`}
-                className="rounded-[1.8rem] border border-base-300/18 bg-white/45 p-5"
+                className="rounded-2xl border border-base-content/18 bg-surface/45 p-5"
               >
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div className="space-y-1">
@@ -391,7 +391,7 @@ export function PostCommentsSection({ slug }: { slug: string }) {
                       onClick={() => {
                         void handleReport(comment.id);
                       }}
-                      className="btn btn-ghost rounded-full border border-base-300/20 bg-white/30 px-4"
+                      className="btn btn-ghost border border-base-content/20 bg-surface/30 px-4"
                     >
                       {reportingCommentId === comment.id ? (
                         <LoaderCircle className="size-4 animate-spin" />

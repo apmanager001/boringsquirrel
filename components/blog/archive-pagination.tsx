@@ -27,7 +27,7 @@ export function ArchivePagination({
   return (
     <nav
       aria-label="Archive pagination"
-      className="card-surface flex flex-col gap-4 rounded-[1.75rem] p-5 sm:flex-row sm:items-center sm:justify-between"
+      className="card-surface flex flex-col gap-4 rounded-2xl p-5 sm:flex-row sm:items-center sm:justify-between"
     >
       <p className="text-sm font-medium text-base-content/70">
         Showing {rangeStart}-{rangeEnd} of {totalPosts} posts
@@ -36,31 +36,31 @@ export function ArchivePagination({
         {currentPage > 1 ? (
           <Link
             href={buildBlogPagePath(basePath, currentPage - 1)}
-            className="btn btn-ghost rounded-full"
+            className="btn btn-ghost"
           >
             <ChevronLeft className="size-4" />
             Previous
           </Link>
         ) : (
-          <span className="btn btn-ghost rounded-full opacity-50">
+          <span className="btn btn-ghost opacity-50">
             Previous
           </span>
         )}
 
-        <span className="rounded-full border border-base-300/20 bg-white/35 px-4 py-2 text-sm font-semibold text-base-content/80">
+        <span className="rounded-full border border-base-content/20 bg-surface/35 px-4 py-2 text-sm font-semibold text-base-content/80">
           Page {currentPage} of {totalPages}
         </span>
 
         {currentPage < totalPages ? (
           <Link
             href={buildBlogPagePath(basePath, currentPage + 1)}
-            className="btn btn-ghost rounded-full"
+            className="btn btn-ghost"
           >
             Next
             <ChevronRight className="size-4" />
           </Link>
         ) : (
-          <span className="btn btn-ghost rounded-full opacity-50">Next</span>
+          <span className="btn btn-ghost opacity-50">Next</span>
         )}
       </div>
     </nav>

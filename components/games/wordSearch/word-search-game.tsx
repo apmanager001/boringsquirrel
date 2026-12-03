@@ -296,7 +296,7 @@ export function WordSearchGame({
   }, [isOpen, openInfoDrawer]);
 
   return (
-    <div className="card-surface rounded-4xl p-4 sm:p-6">
+    <div className="card-surface rounded-2xl p-4 sm:p-6">
       <GameOverModal
         isComplete={status === "won"}
         completionKey={runId}
@@ -341,7 +341,7 @@ export function WordSearchGame({
             <button
               type="button"
               onClick={resetGame}
-              className="btn btn-secondary rounded-full"
+              className="btn btn-secondary"
             >
               <RefreshCcw className="size-4" />
               {isPending
@@ -355,7 +355,7 @@ export function WordSearchGame({
           </div>
 
           <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem] -mx-3 sm:mx-0">
-            <div className="rounded-[1.75rem] border border-base-300/15 bg-base-100/55 p-4">
+            <div className="rounded-2xl border border-base-content/15 bg-base-100/55 p-4">
               <div
                 className="mx-auto grid max-w-2xl gap-1.5 sm:gap-2"
                 style={{
@@ -418,7 +418,7 @@ export function WordSearchGame({
                             ? "border-success/35 bg-success/18 text-success"
                             : selected
                               ? "border-primary/35 bg-primary/18 text-primary"
-                              : "border-base-300/18 bg-white/70 text-base-content"
+                              : "border-base-content/18 bg-surface/70 text-base-content"
                         } aspect-square`}
                       >
                         {letter}
@@ -428,7 +428,7 @@ export function WordSearchGame({
                 )}
               </div>
 
-              <div className="mt-5 rounded-[1.2rem] bg-base-100/72 p-4">
+              <div className="mt-5 rounded-xl bg-base-100/72 p-4">
                 <div className="flex items-center justify-between gap-3 min-h-6">
                   <p className="text-xs uppercase tracking-[0.28em] text-base-content/42">
                     Target words
@@ -450,7 +450,7 @@ export function WordSearchGame({
                         className={`rounded-full border px-3 py-2 text-xs font-semibold uppercase tracking-[0.18em] ${
                           found
                             ? "border-success/35 bg-success/18 text-success"
-                            : "border-base-300/18 bg-white/70 text-base-content/72"
+                            : "border-base-content/18 bg-surface/70 text-base-content/72"
                         }`}
                       >
                         {word}
@@ -461,7 +461,7 @@ export function WordSearchGame({
               </div>
             </div>
 
-            <div className="hidden sm:block rounded-[1.6rem] border border-base-300/15 bg-white/40 p-5">
+            <div className="hidden sm:block rounded-2xl border border-base-content/15 bg-surface/40 p-5">
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <p className="section-kicker before:w-4">Run status</p>
@@ -477,12 +477,12 @@ export function WordSearchGame({
               </p>
 
               {feedback ? (
-                <div className="mt-4 rounded-[1.2rem] border border-base-300/15 bg-base-100/75 px-4 py-3 text-sm leading-7 text-base-content/75">
+                <div className="mt-4 rounded-xl border border-base-content/15 bg-base-100/75 px-4 py-3 text-sm leading-7 text-base-content/75">
                   {feedback}
                 </div>
               ) : null}
 
-              <div className="mt-4 rounded-[1.2rem] bg-base-100/72 p-4 text-sm leading-7 text-base-content/72">
+              <div className="mt-4 rounded-xl bg-base-100/72 p-4 text-sm leading-7 text-base-content/72">
                 <p className="text-xs uppercase tracking-[0.3em] text-base-content/42">
                   Scoring note
                 </p>

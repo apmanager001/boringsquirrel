@@ -77,7 +77,7 @@ export function ProfileSocialHandles({ accounts }: ProfileSocialHandlesProps) {
         return (
           <div
             key={account.label}
-            className="flex items-center justify-between gap-4 rounded-[1.2rem] border border-base-300/15 bg-white/45 px-4 py-3"
+            className="flex items-center justify-between gap-4 rounded-xl border border-base-content/15 bg-surface/45 px-4 py-3"
           >
             <div className="min-w-0 flex items-center gap-3">
               <Image
@@ -100,10 +100,10 @@ export function ProfileSocialHandles({ accounts }: ProfileSocialHandlesProps) {
             <button
               type="button"
               onClick={() => handleCopy(account.label, account.handle)}
-              className={`btn btn-sm rounded-full ${
+              className={`btn btn-sm ${
                 copied
                   ? "btn-primary"
-                  : "border border-base-300/20 bg-base-100/75 text-base-content hover:bg-base-100"
+                  : "border border-base-content/20 bg-base-100/75 text-base-content hover:bg-base-100"
               }`}
               aria-label={`Copy ${account.label} screen name`}
             >

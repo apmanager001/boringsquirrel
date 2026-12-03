@@ -7,7 +7,7 @@ import type { ScorePanelProps } from "@/components/games/score-panel";
 
 function ScorePanelFallback() {
   return (
-    <div className="rounded-[1.6rem] border border-base-300/15 bg-white/40 p-5">
+    <div className="rounded-2xl border border-base-content/15 bg-surface/40 p-5">
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="section-kicker before:w-4">Leaderboard</p>
@@ -27,7 +27,7 @@ function ScorePanelFallback() {
         {Array.from({ length: 3 }, (_, index) => (
           <div
             key={index}
-            className="h-[4.7rem] animate-pulse rounded-[1.3rem] border border-base-300/15 bg-base-100/65"
+            className="h-[4.7rem] animate-pulse rounded-xl border border-base-content/15 bg-base-100/65"
           />
         ))}
       </div>

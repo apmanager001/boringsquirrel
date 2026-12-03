@@ -31,7 +31,7 @@ export function HoverTips({
 
       <span
         role="tooltip"
-        className={`pointer-events-none absolute bottom-full z-20 mb-3 w-72 max-w-[calc(100vw-2rem)] rounded-[1.25rem] border border-[rgba(38,109,211,0.2)] border-l-4 bg-[rgba(238,246,255,0.98)] p-4 text-left text-base-content opacity-0 invisible translate-y-2 shadow-[0_20px_60px_rgba(24,36,18,0.18)] backdrop-blur-sm transition duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 ${tooltipAlignment[align]}`}
+        className={`pointer-events-none absolute bottom-full z-20 mb-3 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-[rgba(38,109,211,0.2)] border-l-4 bg-[rgba(238,246,255,0.98)] p-4 text-left text-base-content opacity-0 invisible translate-y-2 shadow-[0_20px_60px_rgba(24,36,18,0.18)] backdrop-blur-sm transition duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 ${tooltipAlignment[align]}`}
         style={{ borderLeftColor: "var(--color-info)" }}
       >
         <span className="mb-2 inline-flex items-center gap-2 text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-info/80">

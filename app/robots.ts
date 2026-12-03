@@ -6,9 +6,18 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: ["/"],
-      disallow: ["/admin", "/profile", "/settings", "/login"],
+      disallow: [
+        "/api/",
+        "/admin",
+        "/profile",
+        "/settings",
+        "/login",
+        "/register",
+        "/verify-email",
+        "/forgot-password",
+        "/reset-password",
+      ],
     },
     sitemap: absoluteUrl("/sitemap.xml"),
-    host: absoluteUrl(),
   };
 }
