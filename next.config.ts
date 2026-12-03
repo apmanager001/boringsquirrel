@@ -28,6 +28,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/games/wordle", destination: "/games/nutcracker", permanent: true },
       { source: "/games/waffle", destination: "/games/kitswitch", permanent: true },
+      { source: "/games/cave-diver", destination: "/games/stash-finder", permanent: true },
     ];
   },
   images: {

@@ -38,7 +38,7 @@ const homepageLeaderboardGameSlugs: SupportedScoreGameSlug[] = [
   "oilcap",
   "acornsweeper",
 ];
-const dailyPuzzleGameSlugs = ["wordle", "waffle", "word-search"] as const;
+const dailyPuzzleGameSlugs = ["wordle", "waffle", "word-search", "cave-diver"] as const;
 
 type HomeLeaderboardSection = {
   game: NonNullable<ReturnType<typeof getGameBySlug>>;
@@ -215,7 +215,7 @@ export default async function Home() {
         title="Today's top solvers"
         description="Verified scores on today's shared boards."
       >
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {homeDailySections.map(({ game, href, scoreboard }) => (
             <ScoreboardCard
               key={`${game.slug}-daily`}

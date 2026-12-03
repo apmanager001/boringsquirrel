@@ -1,43 +1,70 @@
-import { BrainCircuit, Compass, Smartphone, Trophy } from "lucide-react";
+import Link from "next/link";
+import { CalendarDays, Ear, Nut, Shovel, Wind } from "lucide-react";
 import GameCards from "@/components/games/gameCards";
-import { CaveDiverGameShell } from "@/components/games/caveDiver/cave-diver-game-shell";
+import { StashFinderGameShell } from "@/components/games/stash-finder/stash-finder-game-shell";
+import {
+  buildGamePlayHref,
+  formatDailyPuzzleDate,
+  normalizeDayKey,
+  parsePuzzlePlayMode,
+} from "@/lib/games/daily";
+import {
+  ENERGY_PER_ACORN,
+  LISTENS_PER_RUN,
+  MAX_ENERGY,
+  SCORING,
+  SNIFFS_PER_RUN,
+} from "@/lib/games/stash-finder";
 import { buildGameMetadata, getGameBySlug } from "@/lib/site";
 import { GameHowToPlay, GameStructuredData } from "@/components/game-how-to-play";
 
 const game = getGameBySlug("cave-diver");
 const featureCards = [
   {
-    id: "blind-route-picks",
-    icon: BrainCircuit,
+    id: "sniff",
+    icon: Wind,
     iconClassName: "text-primary",
-    title: "Blind route picks",
+    title: `${SNIFFS_PER_RUN} sniffs`,
     description:
-      "Tunnel widths stay hidden and silhouettes do not telegraph safety, so every branch is a commit instead of a geometry read.",
+      "Smell what's buried in a cell before you dig into it. Hazards guard stashes too, so a good smell isn't a promise.",
   },
   {
-    id: "tap-the-cave",
-    icon: Smartphone,
+    id: "listen",
+    icon: Ear,
     iconClassName: "text-accent",
-    title: "Tap the cave",
+    title: `${LISTENS_PER_RUN} listens`,
     description:
-      "Choose branches directly from the cave image with large glowing hotspots that still feel good on a phone screen.",
+      "Press an ear to the soil to hear a hissing snake, dripping water or a snoring badger, or nothing at all.",
   },
   {
-    id: "depth-pressure",
-    icon: Trophy,
+    id: "energy",
+    icon: Nut,
     iconClassName: "text-secondary",
-    title: "Depth pressure",
-    description:
-      "The deeper you get, the more exits appear and the more hidden hazards can kill the run before the next chamber opens.",
+    title: "Snack or save",
+    description: `Digging costs energy, more in the deeper layers. Eating an acorn restores ${ENERGY_PER_ACORN} energy but takes it out of your stash.`,
   },
 ];
 
 export const metadata = game ? buildGameMetadata(game) : {};
 
-export default function CaveDiverPage() {
+type StashFinderPageProps = {
+  searchParams: Promise<{
+    mode?: string | string[];
+    day?: string | string[];
+  }>;
+};
+
+export default async function StashFinderPage({ searchParams }: StashFinderPageProps) {
   if (!game) {
     return null;
   }
+
+  const params = await searchParams;
+  const mode = parsePuzzlePlayMode(params.mode);
+  const dayKey = mode === "daily" ? normalizeDayKey(params.day) : null;
+  const dailyLabel = dayKey ? formatDailyPuzzleDate(dayKey) : null;
+  const freeHref = buildGamePlayHref("cave-diver");
+  const dailyHref = buildGamePlayHref("cave-diver", { mode: "daily", dayKey });
 
   return (
     <main className="page-shell py-14 sm:py-20">
@@ -48,48 +75,83 @@ export default function CaveDiverPage() {
             <div className="flex items-center gap-4">
               <p className="section-kicker">{game.eyebrow}</p>
               <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary">
-                <Compass className="size-4" />
-                {game.status}
+                {mode === "daily" ? (
+                  <CalendarDays className="size-4" />
+                ) : (
+                  <Shovel className="size-4" />
+                )}
+                {mode === "daily" && dailyLabel ? `Daily · ${dailyLabel}` : game.status}
               </div>
             </div>
             <div className="space-y-4">
               <h1 className="display-font text-5xl font-bold leading-[0.96] text-base-content sm:text-6xl">
-                {game.name}
+                {mode === "daily" ? `Daily ${game.name}` : game.name}
               </h1>
               <p className="display-font text-2xl font-semibold leading-tight text-base-content/80">
-                Tap a glowing branch and hope the cave lets you through.
+                {mode === "daily"
+                  ? "Everyone digs the same burrow today. You get one scored run."
+                  : "Dig for buried acorns. Sniff, listen, and don't wake the badger."}
               </p>
               <p className="max-w-3xl text-lg leading-8 text-base-content/80">
                 {game.longDescription}
               </p>
-              <div className="inline-flex items-center gap-2 rounded-full border border-base-content/20 bg-base-100/70 px-4 py-2 text-sm text-base-content/72">
-                <BrainCircuit className="size-4 text-secondary" />
-                Claustrophobic neon prototype: no width tells, no silhouette reads, just blind route picks and bad water.
+              <div className="flex flex-wrap gap-3">
+                <Link
+                  href={freeHref}
+                  className={`btn ${mode === "classic" ? "btn-primary" : "btn-secondary"}`}
+                >
+                  Free dig
+                </Link>
+                <Link
+                  href={dailyHref}
+                  className={`btn ${mode === "daily" ? "btn-primary" : "btn-secondary"}`}
+                >
+                  Daily burrow
+                </Link>
               </div>
             </div>
           </div>
 
           <GameCards items={featureCards} />
-
-          <section className="hidden sm:block card-surface rounded-2xl p-6 sm:p-7">
-            <p className="section-kicker before:w-5">How it scores</p>
-            <div className="mt-4 space-y-3 text-sm leading-7 text-base-content/78">
-              <p>{game.scoreHook}</p>
-              <p>
-                The dive starts with two blind exits and grows toward six. Each
-                chamber you survive pays more than the last, while squeezes,
-                silt blooms, rockfall, and violent current can end the run the
-                moment you tap the wrong branch.
-              </p>
-            </div>
-          </section>
         </div>
 
-        <CaveDiverGameShell />
+        <StashFinderGameShell mode={mode} dayKey={dayKey} />
       </section>
-      <div className="mt-10">
+
+      <section className="mt-10 grid gap-6 md:grid-cols-2">
         <GameHowToPlay game={game} />
-      </div>
+
+        <div className="card-surface rounded-2xl p-6">
+          <h2 className="display-font text-xl font-semibold">Scoring</h2>
+          <table className="mt-3 w-full text-sm">
+            <caption className="sr-only">Stash Finder scoring</caption>
+            <tbody className="divide-y divide-base-content/8">
+              {[
+                { label: "Each acorn in your stash", value: `+${SCORING.acorn}` },
+                { label: "Each golden acorn", value: `+${SCORING.golden}` },
+                {
+                  label: "Reaching depth N",
+                  value: `+${SCORING.chamberPerLevel} × N`,
+                },
+                { label: "Eating an acorn", value: `−${SCORING.acorn}` },
+              ].map((row) => (
+                <tr key={row.label}>
+                  <th scope="row" className="py-2 text-left font-normal text-base-content/75">
+                    {row.label}
+                  </th>
+                  <td className="py-2 text-right font-mono tabular-nums">{row.value}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-3 text-sm leading-6 text-base-content/60">
+            You start with {MAX_ENERGY} energy. A dig costs 1 in topsoil and clay,
+            2 in roots and gravel, and 3 in bedrock. Hit a hazard and the run ends
+            with what you&apos;ve stashed. Keyboard: 1, 2, 3 or the arrow keys dig
+            down-left, down and down-right. S sniffs, L listens, E eats an acorn.
+          </p>
+        </div>
+      </section>
     </main>
   );
 }

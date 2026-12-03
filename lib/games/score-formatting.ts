@@ -1,5 +1,5 @@
 import { formatAcornSweeperTime } from "@/lib/games/acornsweeper";
-import { formatCaveDiverTime } from "@/lib/games/cave-diver";
+import { formatStashFinderTime } from "@/lib/games/stash-finder";
 import { formatSudokuTime } from "@/lib/games/sudoku";
 import { formatWaffleTime } from "@/lib/games/waffle";
 import { formatWordSearchTime } from "@/lib/games/word-search";
@@ -84,12 +84,14 @@ export function formatGameScoreDetails(
 
   if (gameSlug === "cave-diver") {
     const clearedChambers = readNumber(details, "clearedChambers");
-    const depthMeters = readNumber(details, "depthMeters");
+    const acornsFound = readNumber(details, "acornsFound");
+    const goldenAcorns = readNumber(details, "goldenAcorns");
     const elapsedSeconds = readNumber(details, "elapsedSeconds");
     const parts = [
-      clearedChambers !== null ? `${clearedChambers} clears` : null,
-      depthMeters !== null ? `${depthMeters}m` : null,
-      elapsedSeconds !== null ? formatCaveDiverTime(elapsedSeconds) : null,
+      clearedChambers !== null ? `${clearedChambers} chambers` : null,
+      acornsFound !== null ? `${acornsFound} acorns` : null,
+      goldenAcorns ? `${goldenAcorns} golden` : null,
+      elapsedSeconds !== null ? formatStashFinderTime(elapsedSeconds) : null,
     ].filter((part): part is string => Boolean(part));
 
     return parts.join(" · ");
