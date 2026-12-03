@@ -4,7 +4,6 @@ export const env = {
     process.env.NEXT_PUBLIC_SITE_URL ??
     "https://boringsquirrel.com",
   defaultAuthor: process.env.SITE_DEFAULT_AUTHOR ?? "admin",
-  gaId: process.env.NEXT_PUBLIC_GA_ID,
   googleSiteVerification: process.env.GOOGLE_SITE_VERIFICATION,
   mongoUri: process.env.MONGODB_URI,
   zohoHost: process.env.ZOHO_SMTP_HOST ?? "smtp.zoho.com",
