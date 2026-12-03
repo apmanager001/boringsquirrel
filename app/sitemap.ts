@@ -5,7 +5,7 @@ import {
   getBlogCategoryPath,
   getBlogCategorySummaries,
 } from "@/lib/blog";
-import { absoluteUrl, listedGameCatalog } from "@/lib/site";
+import { absoluteUrl, gamePath, listedGameCatalog } from "@/lib/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [posts, categories] = await Promise.all([
@@ -57,7 +57,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Draft games are noindex, so they stay out of the sitemap.
   const gameRoutes: MetadataRoute.Sitemap = listedGameCatalog.map((game) => ({
-    url: absoluteUrl(`/games/${game.slug}`),
+    url: absoluteUrl(gamePath(game)),
     changeFrequency: game.hasDaily ? "daily" : "monthly",
     priority: 0.85,
     images: [absoluteUrl(game.heroImage)],

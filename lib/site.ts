@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { env } from "@/lib/env";
 
 export type GameEntry = {
+  /** Internal ID. Scores are stored under it, so never change it for a live game. */
   slug:
     | "sudoku"
     | "cave-diver"
@@ -10,6 +11,8 @@ export type GameEntry = {
     | "word-search"
     | "oilcap"
     | "acornsweeper";
+  /** URL segment under /games/, when it differs from the internal slug. */
+  urlSlug?: string;
   name: string;
   eyebrow: string;
   description: string;
@@ -76,7 +79,7 @@ export const gameCatalog: GameEntry[] = [
       "A playable Sudoku board with easy, medium, and hard generation plus verified score saving.",
     longDescription:
       "Solve Sudoku puzzles across three difficulty levels, add notes to track your logic, and compete on the global leaderboard.",
-    heroImage: "/games/sudoku.webp",
+    heroImage: "/games/screens/sudoku-dark.webp",
     status: "Ready To Play",
     draft: false,
     scoreHook:
@@ -144,13 +147,14 @@ export const gameCatalog: GameEntry[] = [
   },
   {
     slug: "wordle",
-    name: "Wordle",
+    urlSlug: "nutcracker",
+    name: "Nutcracker",
     eyebrow: "Word puzzle",
     description:
       "Guess a five-letter word in six tries with keyboard-first input and verified score saving.",
     longDescription:
       "Take on a fresh five-letter word, read the color feedback, and race the clock for a cleaner score on the leaderboard.",
-    heroImage: "/games/wordle.webp",
+    heroImage: "/games/screens/nutcracker-dark.webp",
     status: "Ready To Play",
     draft: false,
     scoreHook:
@@ -161,15 +165,15 @@ export const gameCatalog: GameEntry[] = [
       "Verified accounts can save their strongest solve once the hidden word is cracked.",
     ],
     keywords: [
-      "wordle",
+      "five letter word game",
       "word game",
       "guess the word",
       "five letter word",
       "browser word puzzle",
     ],
-    seoTitle: "Wordle – Daily & Unlimited Word Game",
+    seoTitle: "Nutcracker – Daily Five-Letter Word Game",
     seoDescription:
-      "Guess the hidden five-letter word in six tries. Play the free daily word or unlimited rounds, then compare scores on the leaderboard.",
+      "Crack the hidden five-letter word in six tries. Play the free daily word or unlimited rounds, then compare scores on the leaderboard.",
     genre: "Word",
     howToPlay: [
       "Guess the hidden five-letter word in six tries or fewer.",
@@ -182,15 +186,16 @@ export const gameCatalog: GameEntry[] = [
   },
   {
     slug: "waffle",
-    name: "Waffle",
+    urlSlug: "kitswitch",
+    name: "KitSwitch",
     eyebrow: "Swap puzzle",
     description:
-      "Swap letters across six crossing words and finish with moves left for a stronger verified score.",
+      "Swap letters to rebuild six crossing words, and finish with swaps to spare.",
     longDescription:
-      "Untangle a shuffled waffle grid, swap letters into six clean crossings, and bank the remaining move budget on the leaderboard.",
-    heroImage: "/squirrelglasses.webp",
+      "Untangle a shuffled grid of six crossing words. Swap any two letters, read the color hints, and solve it in fifteen swaps or fewer. Every swap you save adds to your score.",
+    heroImage: "/games/screens/kitswitch-dark.webp",
     status: "Ready To Play",
-    draft: true,
+    draft: false,
     scoreHook:
       "Every swap left in the budget adds bonus value on top of the time-based core score.",
     features: [
@@ -199,13 +204,13 @@ export const gameCatalog: GameEntry[] = [
       "Verified accounts can save completed grids with their remaining swaps and finish time.",
     ],
     keywords: [
-      "waffle game",
-      "word waffle",
       "letter swap puzzle",
+      "word swap game",
+      "daily word puzzle",
       "browser word game",
       "crossing word puzzle",
     ],
-    seoTitle: "Waffle – Letter Swap Word Puzzle",
+    seoTitle: "KitSwitch – Daily Letter Swap Word Puzzle",
     seoDescription:
       "Swap letters to rebuild six crossing words in this free word puzzle. Finish with swaps to spare for a bigger score. Daily boards included.",
     genre: "Word",
@@ -225,7 +230,7 @@ export const gameCatalog: GameEntry[] = [
       "Scan a fresh letter grid, lock the hidden words, and save the quickest verified clears.",
     longDescription:
       "Trace hidden words across a fresh grid, keep false lines down, and finish fast enough to save a better leaderboard run.",
-    heroImage: "/games/search.webp",
+    heroImage: "/games/screens/word-search-dark.webp",
     status: "Ready To Play",
     draft: false,
     scoreHook:
@@ -263,7 +268,7 @@ export const gameCatalog: GameEntry[] = [
       "Route oil from the source to the cap with a rolling queue of pipe pieces.",
     longDescription:
       "Pick from a queue of three pipe pieces, connect the oil source to the cap, then open the valve. Short, leak-free routes with moves to spare score highest.",
-    heroImage: "/games/oilcap.png",
+    heroImage: "/games/screens/oilcap-dark.webp",
     status: "Ready To Play",
     draft: false,
     scoreHook:
@@ -300,7 +305,7 @@ export const gameCatalog: GameEntry[] = [
       "A twist on minesweeper where hidden acorns replace mines, and you can mark danger with squirrel icons instead of flags.",
     longDescription:
       "Avoid hidden acorns, flag danger with squirrel markers, and clear the field fast enough to post a verified score to the leaderboard.",
-    heroImage: "/games/acorn.webp",
+    heroImage: "/games/screens/acornsweeper-dark.webp",
     status: "Ready To Play",
     draft: false,
     scoreHook:
@@ -450,7 +455,13 @@ export function buildMetadata({
 }
 
 export function gamePath(game: GameEntry) {
-  return `/games/${game.slug}`;
+  return `/games/${game.urlSlug ?? game.slug}`;
+}
+
+/** URL for an internal game ID (e.g. "wordle" -> "/games/nutcracker"). */
+export function gamePathForSlug(slug: string) {
+  const game = gameCatalog.find((entry) => entry.slug === slug);
+  return game ? gamePath(game) : `/games/${slug}`;
 }
 
 /** Per-game metadata. The share image comes from the route's opengraph-image. */

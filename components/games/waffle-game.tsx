@@ -21,7 +21,7 @@ import {
   createDailyWafflePuzzle,
   createWafflePuzzle,
   formatWaffleTime,
-  getWaffleTileStatus,
+  getWaffleTileStatuses,
   isWaffleFillablePosition,
   isWaffleSolved,
   readWaffleColumnWord,
@@ -33,6 +33,13 @@ import {
 import { getGameBySlug } from "@/lib/site";
 
 const scoreHook = getGameBySlug("waffle")?.scoreHook;
+
+const tileStatusWords = {
+  correct: "correct",
+  present: "in the wrong spot",
+  absent: "not needed here",
+  blank: "",
+} as const;
 
 type WaffleGameProps = {
   initialPuzzle: WafflePuzzle;
@@ -46,18 +53,18 @@ function getWaffleCellClassName(
   status: "correct" | "present" | "absent" | "blank",
 ) {
   if (status === "correct") {
-    return "border-success/35 bg-success/18 text-success";
+    return "border-success bg-success text-success-content";
   }
 
   if (status === "present") {
-    return "border-accent/35 bg-accent/18 text-accent";
+    return "border-accent bg-accent text-accent-content";
   }
 
   if (status === "blank") {
-    return "border-base-content/18 bg-surface/45 text-base-content/52";
+    return "border-base-content/15 bg-surface text-base-content/50";
   }
 
-  return "border-base-content/20 bg-base-100/80 text-base-content";
+  return "border-base-content/15 bg-base-200 text-base-content hover:border-base-content/35";
 }
 
 export function WaffleGame({
@@ -123,7 +130,9 @@ export function WaffleGame({
 
     if (!selectedCell) {
       setSelectedCell({ row, col });
-      setFeedback("Pick a second tile to make the swap.");
+      setFeedback(
+        `${(grid[row]?.[col] ?? "").toUpperCase()} selected. Pick a second tile to swap with.`,
+      );
       return;
     }
 
@@ -169,11 +178,17 @@ export function WaffleGame({
       return;
     }
 
+    const firstLetter = (grid[selectedCell.row]?.[selectedCell.col] ?? "").toUpperCase();
+    const secondLetter = (grid[row]?.[col] ?? "").toUpperCase();
     setFeedback(
-      `${Math.max(0, puzzle.maxSwaps - nextSwapsUsed)} swaps left. Keep aligning the crossings.`,
+      `Swapped ${firstLetter} and ${secondLetter}. ${Math.max(0, puzzle.maxSwaps - nextSwapsUsed)} swaps left.`,
     );
   }
 
+  const tileStatuses = useMemo(
+    () => getWaffleTileStatuses(grid, puzzle.solutionGrid),
+    [grid, puzzle.solutionGrid],
+  );
   const rowWords = useMemo(
     () => [0, 2, 4].map((row) => readWaffleRowWord(grid, row).toUpperCase()),
     [grid],
@@ -231,15 +246,15 @@ export function WaffleGame({
   const statusBody =
     status === "won"
       ? isDailyMode && dailyLabel
-        ? `The shared ${dailyLabel} waffle is solved. ${scoreHook ?? ""}`
+        ? `The shared ${dailyLabel} board is solved. ${scoreHook ?? ""}`
         : `Six crossing words are now in place. ${scoreHook ?? ""}`
       : status === "lost"
         ? isDailyMode && dailyLabel
           ? `This ${dailyLabel} daily board used all fifteen swaps before the full grid clicked together.`
           : "This run used all fifteen swaps before the full grid clicked together."
         : isDailyMode && dailyLabel
-          ? `Everyone gets the same ${dailyLabel} crossings. Correct letters turn green immediately, while amber tiles still belong elsewhere on the board.`
-          : "Correct letters turn green immediately, while amber tiles belong to at least one crossing word but still need better placement.";
+          ? `Everyone gets the same ${dailyLabel} crossings. Green letters are in the right spot. Gold letters belong somewhere else in that word. Gray letters aren't needed in that word.`
+          : "Green letters are in the right spot. Gold letters belong somewhere else in that word. Gray letters aren't needed in that word.";
   const scorePanelProps = {
     gameSlug: "waffle",
     score: score ?? 0,
@@ -252,7 +267,7 @@ export function WaffleGame({
           })
         : undefined,
     scopeLabel:
-      isDailyMode && dailyLabel ? `the ${dailyLabel} Waffle board` : undefined,
+      isDailyMode && dailyLabel ? `the ${dailyLabel} KitSwitch board` : undefined,
     details: {
       swapsRemaining: Math.max(0, WAFFLE_MAX_SWAPS - swapsUsed),
       elapsedSeconds,
@@ -268,7 +283,7 @@ export function WaffleGame({
         completionKey={runId}
         title={statusTitle}
         description={statusBody}
-        gameLabel="Waffle"
+        gameLabel="KitSwitch"
         score={score ?? scorePreview}
         stats={scoreStats}
         scorePanelProps={scorePanelProps}
@@ -279,18 +294,24 @@ export function WaffleGame({
         <div className="min-w-0 flex-1">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="section-kicker before:w-6">
-                {isDailyMode ? "Daily puzzle" : "Ready to Play"}
+              <p className="section-kicker">
+                {isDailyMode ? "Daily puzzle" : "Free play"}
               </p>
-              <h2 className="display-font text-3xl font-semibold">
+              <h2 className="display-font text-2xl font-semibold">
                 Untangle the crossings
               </h2>
+              <p className="text-sm text-base-content/65">
+                <span className="font-semibold tabular-nums text-base-content">
+                  {Math.max(0, puzzle.maxSwaps - swapsUsed)}
+                </span>{" "}
+                of {puzzle.maxSwaps} swaps left
+              </p>
             </div>
 
             <button
               type="button"
               onClick={resetGame}
-              className="btn btn-secondary"
+              className="btn btn-ghost border border-base-content/12"
             >
               <RefreshCcw className="size-4" />
               {isPending
@@ -305,26 +326,28 @@ export function WaffleGame({
 
           <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
             <div className="rounded-2xl border border-base-content/15 bg-base-100/55 p-4">
-              <div className="mx-auto grid max-w-lg grid-cols-5 gap-2 sm:gap-3">
+              <p aria-live="polite" className="sr-only">
+                {feedback}
+              </p>
+              <div
+                role="group"
+                aria-label="Letter grid. Select two tiles to swap them."
+                className="mx-auto grid max-w-lg grid-cols-5 gap-2 sm:gap-3"
+              >
                 {Array.from({ length: 5 }, (_, row) =>
                   Array.from({ length: 5 }, (_, col) => {
                     if (!isWaffleFillablePosition(row, col)) {
                       return (
                         <div
                           key={`${row}-${col}`}
-                          className="aspect-square rounded-xl border border-dashed border-base-content/10 bg-white/12"
+                          aria-hidden="true"
+                          className="aspect-square"
                         />
                       );
                     }
 
-                    const tileStatus = getWaffleTileStatus({
-                      grid,
-                      solutionGrid: puzzle.solutionGrid,
-                      horizontalWords: puzzle.horizontalWords,
-                      verticalWords: puzzle.verticalWords,
-                      row,
-                      col,
-                    });
+                    const tileStatus = tileStatuses[row]![col]!;
+                    const letter = grid[row]?.[col] ?? "";
                     const selected =
                       selectedCell?.row === row && selectedCell?.col === col;
 
@@ -333,9 +356,12 @@ export function WaffleGame({
                         key={`${row}-${col}`}
                         type="button"
                         onClick={() => handleCellSelection(row, col)}
+                        aria-pressed={selected}
+                        aria-label={`Row ${row + 1}, column ${col + 1}: ${letter.toUpperCase()}, ${tileStatusWords[tileStatus]}`}
+                        disabled={status !== "playing"}
                         className={`flex aspect-square items-center justify-center rounded-xl border text-2xl font-semibold uppercase transition sm:text-3xl ${getWaffleCellClassName(
                           tileStatus,
-                        )} ${selected ? "ring-2 ring-primary/45 ring-inset" : ""}`}
+                        )} ${selected ? "ring-3 ring-primary ring-offset-2 ring-offset-base-100" : ""} disabled:cursor-default`}
                       >
                         {grid[row]?.[col]}
                       </button>

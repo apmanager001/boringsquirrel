@@ -95,7 +95,7 @@ export default async function WordlePage({ searchParams }: WordlePageProps) {
               </p>
               <p className="max-w-3xl text-lg leading-8 text-base-content/80">
                 {mode === "daily"
-                  ? "Daily Wordle uses one shared answer for everyone on the same date. Solve it quickly, burn as few guesses as possible, and compete against the rest of the site on that exact board."
+                  ? "Daily Nutcracker uses one shared answer for everyone on the same date. Solve it quickly, burn as few guesses as possible, and compete against the rest of the site on that exact board."
                   : game.longDescription}
               </p>
               <div className="flex flex-wrap gap-3">

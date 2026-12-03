@@ -9,6 +9,7 @@ import {
   auth,
 } from "@/lib/auth";
 import { getStoredAuthUserById } from "@/lib/auth-users";
+import { gamePathForSlug } from "@/lib/site";
 import {
   deleteBlogCommentAndReports,
   normalizeAdminBlogCommentReportFilter,
@@ -214,7 +215,7 @@ export async function banReportedProfileUser(formData: FormData) {
 
   if (moderationResult.available) {
     for (const gameSlug of moderationResult.hiddenGameSlugs) {
-      revalidatePath(`/games/${gameSlug}`);
+      revalidatePath(gamePathForSlug(gameSlug));
     }
   }
 

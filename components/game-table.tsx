@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Trophy } from "lucide-react";
-import type { GameEntry } from "@/lib/site";
+import { gamePath, type GameEntry } from "@/lib/site";
 
 type GameCardProps = {
   game: GameEntry;
@@ -11,7 +11,7 @@ export function GameTable({ game }: GameCardProps) {
   return (
     <article className="h-full">
       <Link
-        href={`/games/${game.slug}`}
+        href={gamePath(game)}
         className="card-surface card-interactive group grid h-full grid-cols-[6rem_minmax(0,1fr)] gap-4 rounded-2xl p-3 sm:grid-cols-[7.5rem_minmax(0,1fr)]"
       >
         <div className="relative aspect-square overflow-hidden rounded-xl bg-base-200">

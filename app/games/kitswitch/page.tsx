@@ -95,7 +95,7 @@ export default async function WafflePage({ searchParams }: WafflePageProps) {
               </p>
               <p className="max-w-3xl text-lg leading-8 text-base-content/80">
                 {mode === "daily"
-                  ? "Daily Waffle gives every player the same shuffled grid for the same date. Solve it with swaps left in reserve if you want a stronger spot on that shared board."
+                  ? "Daily KitSwitch gives every player the same shuffled grid for the same date. Solve it with swaps left in reserve if you want a stronger spot on that shared board."
                   : game.longDescription}
               </p>
               <div className="flex flex-wrap gap-3">

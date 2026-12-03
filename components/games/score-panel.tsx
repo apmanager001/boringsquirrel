@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { CLASSIC_SCORE_KEY, parseScoreKey } from "@/lib/games/daily";
 import { formatGameScoreDetails } from "@/lib/games/score-formatting";
+import { gamePathForSlug } from "@/lib/site";
 import type {
   GameScoreDetails,
   RankedGameScore,
@@ -121,7 +122,7 @@ export function ScorePanel({
   const candidateDetails = formatGameScoreDetails(gameSlug, details);
   const improvementAvailable =
     canSubmit && score > 0 && (!currentBest || score > currentBest.score);
-  const resolvedCallbackPath = callbackPath ?? `/games/${gameSlug}`;
+  const resolvedCallbackPath = callbackPath ?? gamePathForSlug(gameSlug);
   const loginHref = `/login?callbackURL=${encodeURIComponent(
     resolvedCallbackPath,
   )}`;

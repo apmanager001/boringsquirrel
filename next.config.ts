@@ -22,6 +22,14 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: path.join(__dirname),
   pageExtensions: ["ts", "tsx", "md", "mdx"],
   serverExternalPackages: ["nodemailer"],
+  // Renamed games: 308 keeps search rankings and old links. Query strings
+  // (e.g. ?mode=daily) carry over.
+  async redirects() {
+    return [
+      { source: "/games/wordle", destination: "/games/nutcracker", permanent: true },
+      { source: "/games/waffle", destination: "/games/kitswitch", permanent: true },
+    ];
+  },
   images: {
     remotePatterns: [
       {

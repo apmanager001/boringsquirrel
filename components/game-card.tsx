@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Trophy } from "lucide-react";
-import type { GameEntry } from "@/lib/site";
+import { gamePath, type GameEntry } from "@/lib/site";
 
 type GameCardProps = {
   game: GameEntry;
@@ -10,7 +10,7 @@ type GameCardProps = {
 export function GameCard({ game }: GameCardProps) {
   return (
     <article className="card-surface card-interactive group flex h-full flex-col overflow-hidden rounded-2xl">
-      <Link href={`/games/${game.slug}`} className="flex h-full flex-col">
+      <Link href={gamePath(game)} className="flex h-full flex-col">
         <div className="relative aspect-16/10 overflow-hidden border-b border-base-content/15 bg-base-200/15">
           <Image
             src={game.heroImage}

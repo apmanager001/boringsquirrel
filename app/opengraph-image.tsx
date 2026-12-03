@@ -9,6 +9,6 @@ export default function Image() {
   return renderShareCard({
     kicker: "Free browser games",
     title: "Small games, daily puzzles and real leaderboards.",
-    subtitle: "Play Sudoku, Wordle, Word Search, AcornSweeper, Oilcap and more in your browser.",
+    subtitle: "Play Sudoku, Nutcracker, KitSwitch, Word Search, AcornSweeper, Oilcap and more in your browser.",
   });
 }

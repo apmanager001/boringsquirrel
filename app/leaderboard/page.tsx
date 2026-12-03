@@ -5,7 +5,7 @@ import {
   getGameLeaderboard,
   type SupportedScoreGameSlug,
 } from "@/lib/game-scores";
-import { buildMetadata, formatDate, getGameBySlug } from "@/lib/site";
+import { buildMetadata, formatDate, gamePath, getGameBySlug } from "@/lib/site";
 
 const leaderboardGameSlugs: SupportedScoreGameSlug[] = [
   "sudoku",
@@ -32,7 +32,7 @@ export const metadata = buildMetadata({
     "top scores",
     "sudoku leaderboard",
     "cave diver leaderboard",
-    "wordle leaderboard",
+    "word game leaderboard",
     "word search leaderboard",
     "oilcap leaderboard",
     "browser game rankings",
@@ -97,7 +97,7 @@ export default async function LeaderboardPage() {
                   {game.status}
                 </div>
                 <Link
-                  href={`/games/${game.slug}`}
+                  href={gamePath(game)}
                   className="btn btn-secondary"
                 >
                   Play {game.name}

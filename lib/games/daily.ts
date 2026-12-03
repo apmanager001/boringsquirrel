@@ -1,4 +1,4 @@
-import type { GameEntry } from "@/lib/site";
+import { gamePathForSlug, type GameEntry } from "@/lib/site";
 
 export type PuzzlePlayMode = "classic" | "daily";
 
@@ -90,7 +90,7 @@ export function buildGamePlayHref(
   },
 ) {
   if (options?.mode !== "daily") {
-    return `/games/${gameSlug}`;
+    return gamePathForSlug(gameSlug);
   }
 
   const dayKey = normalizeDayKey(options.dayKey ?? undefined);
@@ -99,7 +99,7 @@ export function buildGamePlayHref(
     day: dayKey,
   });
 
-  return `/games/${gameSlug}?${searchParams.toString()}`;
+  return `${gamePathForSlug(gameSlug)}?${searchParams.toString()}`;
 }
 
 export function formatDailyPuzzleDate(dayKey: string) {

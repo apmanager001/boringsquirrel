@@ -27,13 +27,14 @@ const WAFFLE_BASE_SCORE = 2500;
 const WAFFLE_PAR_SECONDS = 330;
 const WAFFLE_TIME_SLICE = 580;
 const WAFFLE_SWAP_BONUS = 150;
-const WAFFLE_GENERATION_ATTEMPTS = 800;
+const WAFFLE_GENERATION_ATTEMPTS = 2500;
 const WAFFLE_START_SWAPS_MIN = 8;
 const WAFFLE_START_SWAPS_MAX = 11;
 
+// Used only if random generation fails, so it should still be common words.
 const fallbackWordSet = {
-  horizontal: ["acute", "adage", "adapt"],
-  vertical: ["agama", "ulama", "eject"],
+  horizontal: ["cease", "apple", "lanky"],
+  vertical: ["crawl", "aspen", "elegy"],
 } as const;
 
 const signatureIndex = buildSignatureIndex(WAFFLE_WORD_BANK);
@@ -392,39 +393,56 @@ export function countCompletedWaffleWords(
   return horizontalCount + verticalCount;
 }
 
-export function getWaffleTileStatus({
-  grid,
-  solutionGrid,
-  horizontalWords,
-  verticalWords,
-  row,
-  col,
-}: {
-  grid: WaffleGrid;
-  solutionGrid: WaffleGrid;
-  horizontalWords: readonly string[];
-  verticalWords: readonly string[];
-  row: number;
-  col: number;
-}) {
-  const currentLetter = grid[row]?.[col];
+const WAFFLE_LINES: WafflePosition[][] = [
+  ...WAFFLE_HORIZONTAL_ROWS.map((row) =>
+    Array.from({ length: WAFFLE_GRID_SIZE }, (_, col) => ({ row, col })),
+  ),
+  ...WAFFLE_VERTICAL_COLS.map((col) =>
+    Array.from({ length: WAFFLE_GRID_SIZE }, (_, row) => ({ row, col })),
+  ),
+];
 
-  if (!currentLetter) {
-    return "blank" as const;
+/**
+ * Colour hint for every tile, counted like a word-guess game: a misplaced
+ * letter is "present" only while its word still needs another copy of it.
+ * Letters that are already green elsewhere in the word don't light up gold.
+ */
+export function getWaffleTileStatuses(
+  grid: WaffleGrid,
+  solutionGrid: WaffleGrid,
+): WaffleTileStatus[][] {
+  const statuses: WaffleTileStatus[][] = Array.from(
+    { length: WAFFLE_GRID_SIZE },
+    (_, row) =>
+      Array.from({ length: WAFFLE_GRID_SIZE }, (_, col) => {
+        const letter = grid[row]?.[col];
+        if (!letter) return "blank";
+        return letter === solutionGrid[row]?.[col] ? "correct" : "absent";
+      }),
+  );
+
+  for (const line of WAFFLE_LINES) {
+    // Letters this word still needs: solution letters at tiles not yet correct.
+    const needed = new Map<string, number>();
+    for (const { row, col } of line) {
+      if (statuses[row][col] === "correct") continue;
+      const wanted = solutionGrid[row]?.[col];
+      if (wanted) needed.set(wanted, (needed.get(wanted) ?? 0) + 1);
+    }
+
+    for (const { row, col } of line) {
+      // Skip green tiles, and crossings the other word already marked gold.
+      if (statuses[row][col] !== "absent") continue;
+      const letter = grid[row]?.[col];
+      const remaining = letter ? (needed.get(letter) ?? 0) : 0;
+      if (letter && remaining > 0) {
+        needed.set(letter, remaining - 1);
+        statuses[row][col] = "present";
+      }
+    }
   }
 
-  if (currentLetter === solutionGrid[row]?.[col]) {
-    return "correct" as const;
-  }
-
-  const rowWord = row % 2 === 0 ? horizontalWords[Math.floor(row / 2)] : null;
-  const colWord = col % 2 === 0 ? verticalWords[Math.floor(col / 2)] : null;
-
-  if (rowWord?.includes(currentLetter) || colWord?.includes(currentLetter)) {
-    return "present" as const;
-  }
-
-  return "absent" as const;
+  return statuses;
 }
 
 export function formatWaffleTime(totalSeconds: number) {

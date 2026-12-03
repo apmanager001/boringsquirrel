@@ -323,7 +323,7 @@ export function WordleGame({
           : undefined,
       scopeLabel:
         isDailyMode && dailyLabel
-          ? `the ${dailyLabel} Wordle board`
+          ? `the ${dailyLabel} Nutcracker board`
           : undefined,
       details: {
         guessCount: guesses.length,
@@ -362,7 +362,7 @@ export function WordleGame({
 
   const openInfoDrawer = useCallback(() => {
     openDrawer({
-      title: "Wordle info",
+      title: "Nutcracker info",
       content: drawerContent,
     });
   }, [drawerContent, openDrawer]);
@@ -382,7 +382,7 @@ export function WordleGame({
         completionKey={runId}
         title={statusTitle}
         description={statusBody}
-        gameLabel="Wordle"
+        gameLabel="Nutcracker"
         score={score ?? scorePreview}
         stats={scoreStats}
         scorePanelProps={scorePanelProps}
@@ -412,7 +412,7 @@ export function WordleGame({
                   type="button"
                   onClick={openInfoDrawer}
                   className="btn btn-ghost btn-circle"
-                  aria-label="Open Wordle information"
+                  aria-label="Open Nutcracker information"
                 >
                   <Menu className="size-5" />
                 </button>
