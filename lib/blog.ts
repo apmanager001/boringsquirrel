@@ -5,6 +5,17 @@ import matter from "gray-matter";
 import { connectToDatabase } from "@/lib/db";
 import { env } from "@/lib/env";
 import { BlogMetricModel } from "@/lib/models/blog-metric";
+import {
+  contentConfigured,
+  fetchPost,
+  fetchPosts,
+  type RemotePost,
+} from "@/lib/content/client";
+
+// Posts come from the content service (content.localemichigan.com) when
+// CONTENT_API_URL and CONTENT_API_KEY are set: they live in the content repo
+// (boringsquirrel/blog/<slug>.md) and publish without a deploy. Otherwise
+// they are the MDX files in app/blog/<slug>/post.mdx, as before.
 
 type BlogFrontmatter = {
   title: string;
@@ -223,64 +234,88 @@ async function getMetricMap(slugs: string[]) {
   );
 }
 
-const getCachedPostsWithDrafts = cache(async (): Promise<BlogPostSummary[]> => {
-  const slugs = getPostSlugsInternal();
-  const metricMap = await getMetricMap(slugs);
+type SourcePost = BlogFrontmatter & { slug: string; excerpt: string };
 
-  const posts = slugs.map((slug) => {
+/** A post from the content service, in the shape the blog has always used. */
+function fromRemote(post: RemotePost): SourcePost {
+  return {
+    slug: post.slug,
+    title: post.title,
+    description: post.description,
+    date: post.published,
+    updated: post.updated,
+    tags: post.tags,
+    source: post.sources,
+    category: post.category ?? "General",
+    heroImage: post.image ?? undefined,
+    // Drafts and scheduled posts only ever reach a dev server or the admin page.
+    draft: post.visibility !== "published",
+    readingTime: post.readingTime,
+    author: post.author?.name,
+    excerpt: post.excerpt,
+  };
+}
+
+function readLocalPosts(): SourcePost[] {
+  return getPostSlugsInternal().map((slug) => {
     const source = fs.readFileSync(getPostPath(slug), "utf8");
     const { data, content } = matter(source);
     const frontmatter = assertFrontmatter(
       slug,
       data as Record<string, unknown>,
     );
-    const metrics = metricMap.get(slug) ?? { likeCount: 0, viewCount: 0 };
-
-    return {
-      ...frontmatter,
-      slug,
-      author: frontmatter.author ?? env.defaultAuthor,
-      excerpt: extractExcerpt(content),
-      likeCount: metrics.likeCount,
-      viewCount: metrics.viewCount,
-      canonicalPath: `/blog/${slug}`,
-      resolvedHeroImage: resolveHeroImage(frontmatter.heroImage),
-    };
+    return { ...frontmatter, slug, excerpt: extractExcerpt(content) };
   });
+}
 
-  return posts.sort(
-    (left, right) =>
-      new Date(right.date).getTime() - new Date(left.date).getTime(),
-  );
-});
+/** Posts with their like and view counts, newest first. */
+const loadPosts = cache(
+  async (includeDrafts: boolean): Promise<BlogPostSummary[]> => {
+    const source = contentConfigured()
+      ? (await fetchPosts(includeDrafts)).map(fromRemote)
+      : readLocalPosts().filter((post) => includeDrafts || !post.draft);
+    const metricMap = await getMetricMap(source.map((post) => post.slug));
 
-const getCachedPosts = cache(async (): Promise<BlogPostSummary[]> => {
-  const posts = await getCachedPostsWithDrafts();
+    const posts = source.map(({ excerpt, ...frontmatter }) => {
+      const metrics = metricMap.get(frontmatter.slug) ?? {
+        likeCount: 0,
+        viewCount: 0,
+      };
 
-  if (shouldShowDrafts()) {
-    return posts;
-  }
+      return {
+        ...frontmatter,
+        author: frontmatter.author ?? env.defaultAuthor,
+        excerpt,
+        likeCount: metrics.likeCount,
+        viewCount: metrics.viewCount,
+        canonicalPath: `/blog/${frontmatter.slug}`,
+        resolvedHeroImage: resolveHeroImage(frontmatter.heroImage),
+      };
+    });
 
-  return posts.filter((post) => !post.draft);
-});
-
-export function getBlogSlugs() {
-  const slugs = getPostSlugsInternal();
-
-  if (shouldShowDrafts()) {
-    return slugs;
-  }
-
-  return slugs.filter((slug) => {
-    const source = fs.readFileSync(getPostPath(slug), "utf8");
-    const { data } = matter(source);
-    const frontmatter = assertFrontmatter(
-      slug,
-      data as Record<string, unknown>,
+    return posts.sort(
+      (left, right) =>
+        new Date(right.date).getTime() - new Date(left.date).getTime(),
     );
+  },
+);
 
-    return !frontmatter.draft;
-  });
+const getCachedPostsWithDrafts = () => loadPosts(true);
+
+const getCachedPosts = () => loadPosts(shouldShowDrafts());
+
+export async function getBlogSlugs() {
+  return (await getCachedPosts()).map((post) => post.slug);
+}
+
+/**
+ * The post's Markdown text when posts come from the content service; null
+ * when they are local MDX files (use loadPostComponent then).
+ */
+export async function getBlogPostBody(slug: string) {
+  if (!contentConfigured()) return null;
+  const post = await fetchPost(slug, shouldShowDrafts());
+  return post?.body ?? null;
 }
 
 export async function getAllBlogPosts() {

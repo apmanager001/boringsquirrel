@@ -37,6 +37,12 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "*.googleusercontent.com",
       },
+      // Images in blog posts (assets/... in the content repo).
+      {
+        protocol: "https",
+        hostname: "content.localemichigan.com",
+        pathname: "/assets/**",
+      },
     ],
   },
 };

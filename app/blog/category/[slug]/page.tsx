@@ -18,7 +18,8 @@ type CategoryPageProps = {
   searchParams: Promise<{ page?: string | string[] }>;
 };
 
-export const dynamicParams = false;
+// New categories can arrive from the content service without a deploy.
+export const dynamicParams = true;
 
 export async function generateStaticParams() {
   const categories = await getBlogCategorySummaries();

@@ -8,11 +8,14 @@ import { PostViewTracker } from "@/components/blog/post-view-tracker";
 import {
   getBlogCategories,
   getBlogCategoryPath,
+  getBlogPostBody,
   getBlogPostBySlug,
   getBlogSlugs,
   getPopularPosts,
   loadPostComponent,
 } from "@/lib/blog";
+import { contentConfigured } from "@/lib/content/client";
+import { PostMarkdown } from "@/components/blog/post-markdown";
 import { buildMetadata, formatDate, siteConfig } from "@/lib/site";
 import { JsonLd } from "@/components/json-ld";
 import {
@@ -25,10 +28,18 @@ type BlogPostPageProps = {
   params: Promise<{ slug: string }>;
 };
 
-export const dynamicParams = false;
+// Posts known at build time are prebuilt; a post published later through the
+// content service is built on its first visit. Cached pages refresh hourly,
+// or at once when the content service calls /api/revalidate.
+export const dynamicParams = true;
 
-export function generateStaticParams() {
-  return getBlogSlugs().map((slug) => ({ slug }));
+export async function generateStaticParams() {
+  try {
+    return (await getBlogSlugs()).map((slug) => ({ slug }));
+  } catch (error) {
+    console.error("Blog: could not list posts to prebuild; they will be built on first visit.", error);
+    return [];
+  }
 }
 
 export async function generateMetadata({
@@ -59,12 +70,14 @@ export async function generateMetadata({
 
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const { slug } = await params;
-  const [post, PostBody] = await Promise.all([
+  // From the content service: Markdown text. Otherwise: the local MDX file.
+  const [post, markdown, PostBody] = await Promise.all([
     getBlogPostBySlug(slug),
-    loadPostComponent(slug),
+    getBlogPostBody(slug),
+    contentConfigured() ? null : loadPostComponent(slug),
   ]);
 
-  if (!post || !PostBody) {
+  if (!post || (!markdown && !PostBody)) {
     notFound();
   }
 
@@ -152,7 +165,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                 priority
               />
             </div>
-            <PostBody />
+            {markdown ? <PostMarkdown markdown={markdown} /> : PostBody && <PostBody />}
             {post.source.length > 0 && (
               <div className="mt-10 border-t border-base-content/20 pt-6">
                 <div className="flex flex-col space-y--2 w-fit">

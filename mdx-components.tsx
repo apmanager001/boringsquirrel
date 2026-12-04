@@ -8,7 +8,7 @@ import type { MDXComponents } from "mdx/types";
 import { Callout } from "@/components/mdx/callout";
 import { HoverTips } from "@/components/mdx/hoverTips";
 
-function MdxLink({
+export function MdxLink({
   href = "",
   children,
   ...props
@@ -34,12 +34,12 @@ function MdxLink({
   );
 }
 
-function MdxImage({ alt = "", ...props }: ImgHTMLAttributes<HTMLImageElement>) {
+export function MdxImage({ alt = "", ...props }: ImgHTMLAttributes<HTMLImageElement>) {
   // eslint-disable-next-line @next/next/no-img-element
   return <img alt={alt} loading="lazy" {...props} />;
 }
 
-function MdxBlockquote({
+export function MdxBlockquote({
   children,
   ...props
 }: HTMLAttributes<HTMLQuoteElement>) {
