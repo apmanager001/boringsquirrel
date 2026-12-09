@@ -223,7 +223,9 @@ export function RegisterForm({
         name: normalizedDisplayName,
         email: parsed.data.email.toLowerCase(),
         password: parsed.data.password,
-        callbackURL: postRegisterRedirect,
+        // Where the verification link lands: back to the game the player
+        // came from, so they can save the run they finished as a guest.
+        callbackURL,
         fetchOptions: turnstileToken
           ? { headers: { "x-captcha-response": turnstileToken } }
           : undefined,

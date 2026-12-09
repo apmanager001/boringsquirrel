@@ -8,8 +8,13 @@ import {
   LogIn,
   ShieldCheck,
   Trophy,
+  UserRoundPlus,
 } from "lucide-react";
 import { CLASSIC_SCORE_KEY, parseScoreKey } from "@/lib/games/daily";
+import {
+  forgetPendingScore,
+  rememberPendingScore,
+} from "@/lib/games/pending-scores";
 import { formatGameScoreDetails } from "@/lib/games/score-formatting";
 import { gamePathForSlug } from "@/lib/site";
 import type {
@@ -132,6 +137,29 @@ export function ScorePanel({
   const loginHref = `/login?callbackURL=${encodeURIComponent(
     resolvedCallbackPath,
   )}`;
+  const registerHref = `/register?callbackURL=${encodeURIComponent(
+    resolvedCallbackPath,
+  )}`;
+  const authState = scoreboard?.authState;
+  // A player who can't save yet (signed out or unverified) keeps the run, so
+  // PendingScoresPrompt can offer to save it once they can.
+  const keepForLater =
+    (authState === "guest" || authState === "unverified") &&
+    canSubmit &&
+    score > 0;
+  const detailsJson = JSON.stringify(details);
+
+  useEffect(() => {
+    if (!keepForLater) return;
+
+    rememberPendingScore({
+      gameSlug,
+      scoreKey,
+      score,
+      details: JSON.parse(detailsJson) as GameScoreDetails,
+      path: resolvedCallbackPath,
+    });
+  }, [detailsJson, gameSlug, keepForLater, resolvedCallbackPath, score, scoreKey]);
   const cardClassName = compact
     ? "rounded-xl border border-base-content/15 bg-surface/55 p-4"
     : "rounded-2xl border border-base-content/15 bg-surface/40 p-5";
@@ -201,6 +229,7 @@ export function ScorePanel({
           return;
         }
 
+        forgetPendingScore({ gameSlug, scoreKey });
         setScoreboard({
           available: data.available ?? true,
           authState: data.authState ?? "verified",
@@ -220,9 +249,13 @@ export function ScorePanel({
     : scoreboard?.authState === "disabled"
       ? "Authentication is offline in this environment, so score saving is unavailable."
       : scoreboard?.authState === "guest"
-        ? `Guests can play freely. Verified accounts can save their best runs for ${scopeName} here.`
+        ? keepForLater
+          ? "Log in or create an account to save this run. We'll keep it on this device until you do."
+          : `Guests can play freely. Verified accounts can save their best runs for ${scopeName} here.`
         : scoreboard?.authState === "unverified"
-          ? "Your account is signed in, but email verification is still required for saved scores."
+          ? keepForLater
+            ? "Verify your email to save this run. We'll keep it on this device until you do."
+            : "Your account is signed in, but email verification is still required for saved scores."
           : canSubmit
             ? improvementAvailable
               ? `This run is ready to submit as your ${bestLabel}.`
@@ -294,13 +327,16 @@ export function ScorePanel({
             )
           ) : null
         ) : scoreboard?.authState === "guest" ? (
-          <Link
-            href={loginHref}
-            className="btn btn-primary w-full"
-          >
-            <LogIn className="size-4" />
-            Log in to save scores
-          </Link>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <Link href={loginHref} className="btn btn-primary w-full">
+              <LogIn className="size-4" />
+              Log in to save
+            </Link>
+            <Link href={registerHref} className="btn btn-secondary w-full">
+              <UserRoundPlus className="size-4" />
+              Create account
+            </Link>
+          </div>
         ) : scoreboard?.authState === "unverified" ? (
           <Link
             href="/settings"

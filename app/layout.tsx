@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { AnalyticsScript } from "@/components/analytics-script";
 import { MobileSiteDock } from "@/components/mobile-site-dock";
+import { PendingScoresPrompt } from "@/components/games/pending-scores-prompt";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { themeInitScript } from "@/lib/theme";
@@ -134,6 +135,7 @@ export default function RootLayout({
           dockItems={mobileDockItems}
           menuItems={mobileMenuItems}
         />
+        {hasBetterAuthConfig() ? <PendingScoresPrompt /> : null}
         <AnalyticsScript />
       </body>
     </html>
