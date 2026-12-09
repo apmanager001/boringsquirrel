@@ -8,6 +8,11 @@ import {
   useTransition,
 } from "react";
 import { Delete, Keyboard, Menu, RefreshCcw, Ruler } from "lucide-react";
+import {
+  DAILY_PRACTICE_NOTE,
+  DailyRunCard,
+  useDailyRun,
+} from "@/components/games/daily-run";
 import { GameOverModal } from "@/components/games/game-over-modal";
 import { LazyScorePanel } from "@/components/games/lazy-score-panel";
 import type { ScorePanelProps } from "@/components/games/score-panel";
@@ -95,6 +100,10 @@ export function WordleGame({
   const isDailyMode = mode === "daily" && Boolean(dayKey);
   const dailyLabel =
     isDailyMode && dayKey ? formatDailyPuzzleDate(dayKey) : null;
+  const daily = useDailyRun({
+    gameSlug: "wordle",
+    dayKey: isDailyMode ? (dayKey ?? null) : null,
+  });
 
   useEffect(() => {
     if (status !== "playing") {
@@ -111,6 +120,11 @@ export function WordleGame({
   }, [status, puzzle.solution]);
 
   function resetGame() {
+    // Any run after the first on a daily board is practice.
+    if (isDailyMode) {
+      daily.startPractice();
+    }
+
     startTransition(() => {
       setRunId((current) => current + 1);
       setPuzzle(
@@ -189,6 +203,18 @@ export function WordleGame({
 
       setStatus("won");
       setScore(nextScore);
+      daily.recordRun({
+        score: nextScore,
+        canSubmit: true,
+        details: {
+          guessCount: nextGuesses.length,
+          elapsedSeconds,
+          maxGuesses: puzzle.maxGuesses,
+        },
+        summary: `You cracked ${puzzle.solution.toUpperCase()} in ${nextGuesses.length} guess${
+          nextGuesses.length === 1 ? "" : "es"
+        } (${formatWordleTime(elapsedSeconds)}) for ${nextScore} points.`,
+      });
       toast.success(
         `Congratulations! You solved the puzzle in ${nextGuesses.length} guess${nextGuesses.length === 1 ? "" : "es"}.`,
       );
@@ -200,6 +226,12 @@ export function WordleGame({
 
     if (nextGuesses.length >= puzzle.maxGuesses) {
       setStatus("lost");
+      daily.recordRun({
+        score: 0,
+        canSubmit: false,
+        details: {},
+        summary: `The word was ${puzzle.solution.toUpperCase()}, and it got away this time.`,
+      });
       toast.error(`Game over. The word was ${puzzle.solution.toUpperCase()}.`);
       // setFeedback(
       //   `Out of rows. The word was ${puzzle.solution.toUpperCase()}.`,
@@ -208,11 +240,11 @@ export function WordleGame({
     }
 
     setFeedback(null);
-  }, [currentGuess, elapsedSeconds, guesses, puzzle, status]);
+  }, [currentGuess, daily, elapsedSeconds, guesses, puzzle, status]);
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.metaKey || event.ctrlKey || event.altKey) {
+      if (daily.locked || event.metaKey || event.ctrlKey || event.altKey) {
         return;
       }
 
@@ -248,7 +280,7 @@ export function WordleGame({
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [handleBackspace, handleLetter, handleSubmitGuess]);
+  }, [daily.locked, handleBackspace, handleLetter, handleSubmitGuess]);
 
   const keyboardState = useMemo(
     () => buildWordleKeyboardState(guesses),
@@ -330,9 +362,11 @@ export function WordleGame({
         elapsedSeconds,
         maxGuesses: puzzle.maxGuesses,
       },
-      canSubmit: status === "won",
+      canSubmit: status === "won" && !daily.practice,
+      submitNote: daily.practice ? DAILY_PRACTICE_NOTE : undefined,
     }),
     [
+      daily.practice,
       dayKey,
       dailyLabel,
       elapsedSeconds,
@@ -375,6 +409,19 @@ export function WordleGame({
     openInfoDrawer();
   }, [isOpen, openInfoDrawer]);
 
+  if (daily.locked && daily.record && dayKey) {
+    return (
+      <DailyRunCard
+        gameSlug="wordle"
+        gameName="Nutcracker"
+        dayKey={dayKey}
+        record={daily.record}
+        freePlayLabel="Play a fresh word"
+        onPractice={daily.startPractice}
+      />
+    );
+  }
+
   return (
     <div className="card-surface rounded-2xl p-4 sm:p-6">
       <GameOverModal
@@ -386,7 +433,7 @@ export function WordleGame({
         score={score ?? scorePreview}
         stats={scoreStats}
         scorePanelProps={scorePanelProps}
-        restartLabel={isDailyMode ? "Restart daily" : "New word"}
+        restartLabel={isDailyMode ? "Play again (practice)" : "New word"}
         onRestart={resetGame}
       />
       <div className="flex flex-col gap-6 xl:flex-row">
@@ -440,7 +487,7 @@ export function WordleGame({
                     ? "Resetting..."
                     : "Shuffling..."
                   : isDailyMode
-                    ? "Restart daily"
+                    ? "Restart (practice)"
                     : "New word"}
               </button>
             </div>

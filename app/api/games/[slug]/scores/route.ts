@@ -200,7 +200,9 @@ export async function POST(request: Request, { params }: RouteContext) {
     ? saveResult.entry
       ? `${scoreLabel} saved at ${saveResult.entry.score}.`
       : `${scoreLabel} saved.`
-    : "Your saved best is already higher than this run.";
+    : scoreKey === CLASSIC_SCORE_KEY
+      ? "Your saved best is already higher than this run."
+      : "You already saved a score for this daily puzzle. Daily puzzles count one run.";
 
   return NextResponse.json({
     ok: true,

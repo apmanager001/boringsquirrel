@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Toaster } from "react-hot-toast";
 import { GameInfoDrawerProvider } from "@/components/games/game-info-drawer";
 
@@ -6,38 +6,56 @@ type GamesLayoutProps = {
   children: ReactNode;
 };
 
+// Toasts take the theme's colours, so they match light and dark mode. Colours
+// are CSS variables because react-hot-toast styles each toast inline.
+// Border longhands only: mixing `border` with `borderColor` makes React warn.
+const baseToastStyle: CSSProperties = {
+  background: "var(--bs-surface)",
+  color: "var(--color-base-content)",
+  borderWidth: "1px",
+  borderStyle: "solid",
+  borderColor:
+    "color-mix(in oklab, var(--color-base-content) 14%, transparent)",
+  borderRadius: "var(--radius-box)",
+  boxShadow: "var(--bs-shadow-hover)",
+  padding: "0.75rem 1rem",
+  maxWidth: "min(28rem, calc(100vw - 2rem))",
+  fontSize: "0.95rem",
+  fontWeight: 600,
+  lineHeight: 1.45,
+};
+
+function toneStyle(tone: "success" | "error"): CSSProperties {
+  return {
+    ...baseToastStyle,
+    borderColor: `color-mix(in oklab, var(--color-${tone}) 45%, transparent)`,
+    background: `color-mix(in oklab, var(--color-${tone}) 10%, var(--bs-surface))`,
+  };
+}
+
 export default function GamesLayout({ children }: GamesLayoutProps) {
   return (
     <>
       <Toaster
         position="top-center"
-        reverseOrder={false}
+        gutter={10}
+        containerStyle={{ top: "1rem" }}
         toastOptions={{
-          duration: 5000,
-          className: "site-toast",
-          style: {
-            border: "2px solid rgba(15,23,42,0.12)",
-            padding: "18px 22px",
-            color: "#0f172a",
-            background: "#fff7ed",
-            fontSize: "15px",
-            fontWeight: 700,
-            borderRadius: "12px",
-            boxShadow: "0 6px 18px rgba(15,23,42,0.12)",
-            maxWidth: "100%",
-          },
+          duration: 4000,
+          style: baseToastStyle,
           success: {
-            style: {
-              background: "#D1FADF",
-              color: "#065F46",
-              borderColor: "#10B981",
+            style: toneStyle("success"),
+            iconTheme: {
+              primary: "var(--color-success)",
+              secondary: "var(--color-success-content)",
             },
           },
           error: {
-            style: {
-              background: "#FFE7E7",
-              color: "#991B1B",
-              borderColor: "#EF4444",
+            duration: 5000,
+            style: toneStyle("error"),
+            iconTheme: {
+              primary: "var(--color-error)",
+              secondary: "var(--color-error-content)",
             },
           },
         }}

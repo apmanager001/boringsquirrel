@@ -2,6 +2,11 @@
 
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { RefreshCcw, Shuffle } from "lucide-react";
+import {
+  DAILY_PRACTICE_NOTE,
+  DailyRunCard,
+  useDailyRun,
+} from "@/components/games/daily-run";
 import { GameOverModal } from "@/components/games/game-over-modal";
 import { LazyScorePanel } from "@/components/games/lazy-score-panel";
 import type { ScorePanelProps } from "@/components/games/score-panel";
@@ -89,6 +94,10 @@ export function WaffleGame({
   const isDailyMode = mode === "daily" && Boolean(dayKey);
   const dailyLabel =
     isDailyMode && dayKey ? formatDailyPuzzleDate(dayKey) : null;
+  const daily = useDailyRun({
+    gameSlug: "waffle",
+    dayKey: isDailyMode ? (dayKey ?? null) : null,
+  });
 
   useEffect(() => {
     if (status !== "playing") {
@@ -105,6 +114,11 @@ export function WaffleGame({
   }, [status, puzzle.startGrid]);
 
   function resetGame() {
+    // Any run after the first on a daily board is practice.
+    if (isDailyMode) {
+      daily.startPractice();
+    }
+
     startTransition(() => {
       setRunId((current) => current + 1);
       const nextPuzzle =
@@ -162,8 +176,22 @@ export function WaffleGame({
         swapsUsed: nextSwapsUsed,
       });
 
+      const swapsLeft = Math.max(0, WAFFLE_MAX_SWAPS - nextSwapsUsed);
+
       setStatus("won");
       setScore(nextScore);
+      daily.recordRun({
+        score: nextScore,
+        canSubmit: true,
+        details: {
+          swapsRemaining: swapsLeft,
+          elapsedSeconds,
+          completedWords: 6,
+        },
+        summary: `You solved the board in ${formatWaffleTime(elapsedSeconds)} with ${swapsLeft} swap${
+          swapsLeft === 1 ? "" : "s"
+        } left, for ${nextScore} points.`,
+      });
       setFeedback(
         `Board solved with ${Math.max(0, WAFFLE_MAX_SWAPS - nextSwapsUsed)} swap${
           WAFFLE_MAX_SWAPS - nextSwapsUsed === 1 ? "" : "s"
@@ -173,7 +201,19 @@ export function WaffleGame({
     }
 
     if (nextSwapsUsed >= puzzle.maxSwaps) {
+      const wordsInPlace = countCompletedWaffleWords(
+        nextGrid,
+        puzzle.horizontalWords,
+        puzzle.verticalWords,
+      );
+
       setStatus("lost");
+      daily.recordRun({
+        score: 0,
+        canSubmit: false,
+        details: {},
+        summary: `You ran out of swaps with ${wordsInPlace} of 6 words in place.`,
+      });
       setFeedback("Swap budget spent. Start a new board to keep climbing.");
       return;
     }
@@ -273,8 +313,22 @@ export function WaffleGame({
       elapsedSeconds,
       completedWords,
     },
-    canSubmit: status === "won",
+    canSubmit: status === "won" && !daily.practice,
+    submitNote: daily.practice ? DAILY_PRACTICE_NOTE : undefined,
   } satisfies ScorePanelProps;
+
+  if (daily.locked && daily.record && dayKey) {
+    return (
+      <DailyRunCard
+        gameSlug="waffle"
+        gameName="KitSwitch"
+        dayKey={dayKey}
+        record={daily.record}
+        freePlayLabel="Play a classic board"
+        onPractice={daily.startPractice}
+      />
+    );
+  }
 
   return (
     <div className="card-surface rounded-2xl p-4 sm:p-6">
@@ -287,7 +341,7 @@ export function WaffleGame({
         score={score ?? scorePreview}
         stats={scoreStats}
         scorePanelProps={scorePanelProps}
-        restartLabel={isDailyMode ? "Restart daily" : "New board"}
+        restartLabel={isDailyMode ? "Play again (practice)" : "New board"}
         onRestart={resetGame}
       />
       <div className="flex flex-col gap-6 xl:flex-row">
@@ -319,7 +373,7 @@ export function WaffleGame({
                   ? "Resetting..."
                   : "Mixing..."
                 : isDailyMode
-                  ? "Restart daily"
+                  ? "Restart (practice)"
                   : "New board"}
             </button>
           </div>

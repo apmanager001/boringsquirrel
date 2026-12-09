@@ -8,6 +8,11 @@ import {
   useTransition,
 } from "react";
 import { RefreshCcw, Search, Menu, Ruler } from "lucide-react";
+import {
+  DAILY_PRACTICE_NOTE,
+  DailyRunCard,
+  useDailyRun,
+} from "@/components/games/daily-run";
 import { GameOverModal } from "@/components/games/game-over-modal";
 import { useGameInfoDrawer } from "@/components/games/game-info-drawer";
 import { LazyScorePanel } from "@/components/games/lazy-score-panel";
@@ -65,6 +70,10 @@ export function WordSearchGame({
   const isDailyMode = mode === "daily" && Boolean(dayKey);
   const dailyLabel =
     isDailyMode && dayKey ? formatDailyPuzzleDate(dayKey) : null;
+  const daily = useDailyRun({
+    gameSlug: "word-search",
+    dayKey: isDailyMode ? (dayKey ?? null) : null,
+  });
 
   useEffect(() => {
     if (status !== "playing") {
@@ -81,6 +90,11 @@ export function WordSearchGame({
   }, [status, puzzle.words]);
 
   function resetGame() {
+    // Any run after the first on a daily board is practice.
+    if (isDailyMode) {
+      daily.startPractice();
+    }
+
     startTransition(() => {
       setRunId((current) => current + 1);
       const nextPuzzle =
@@ -145,6 +159,18 @@ export function WordSearchGame({
 
       setStatus("won");
       setScore(nextScore);
+      daily.recordRun({
+        score: nextScore,
+        canSubmit: true,
+        details: {
+          elapsedSeconds,
+          wordCount: puzzle.words.length,
+          wrongSelections,
+        },
+        summary: `You found all ${puzzle.words.length} words in ${formatWordSearchTime(
+          elapsedSeconds,
+        )} with ${wrongSelections} miss${wrongSelections === 1 ? "" : "es"}, for ${nextScore} points.`,
+      });
       setFeedback(
         `Grid cleared. ${matchedPlacement.word.toUpperCase()} finished the run.`,
       );
@@ -259,9 +285,11 @@ export function WordSearchGame({
         wordCount: puzzle.words.length,
         wrongSelections,
       },
-      canSubmit: status === "won",
+      canSubmit: status === "won" && !daily.practice,
+      submitNote: daily.practice ? DAILY_PRACTICE_NOTE : undefined,
     }),
     [
+      daily.practice,
       dayKey,
       dailyLabel,
       elapsedSeconds,
@@ -295,6 +323,19 @@ export function WordSearchGame({
     openInfoDrawer();
   }, [isOpen, openInfoDrawer]);
 
+  if (daily.locked && daily.record && dayKey) {
+    return (
+      <DailyRunCard
+        gameSlug="word-search"
+        gameName="Word Search"
+        dayKey={dayKey}
+        record={daily.record}
+        freePlayLabel="Play a fresh grid"
+        onPractice={daily.startPractice}
+      />
+    );
+  }
+
   return (
     <div className="card-surface rounded-2xl p-4 sm:p-6">
       <GameOverModal
@@ -306,7 +347,7 @@ export function WordSearchGame({
         score={score ?? scorePreview}
         stats={scoreStats}
         scorePanelProps={scorePanelProps}
-        restartLabel={isDailyMode ? "Restart daily" : "New grid"}
+        restartLabel={isDailyMode ? "Play again (practice)" : "New grid"}
         onRestart={resetGame}
       />
       <div className="flex flex-col gap-6 xl:flex-row">
@@ -349,7 +390,7 @@ export function WordSearchGame({
                   ? "Resetting..."
                   : "Rebuilding..."
                 : isDailyMode
-                  ? "Restart daily"
+                  ? "Restart (practice)"
                   : "New grid"}
             </button>
           </div>

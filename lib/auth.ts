@@ -2,7 +2,7 @@ import { headers } from "next/headers";
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { nextCookies } from "better-auth/next-js";
-import { admin, username } from "better-auth/plugins";
+import { admin, captcha, username } from "better-auth/plugins";
 import { renderResetPasswordEmail } from "@/emails/reset-password";
 import { renderVerifyEmail } from "@/emails/verify-email";
 import {
@@ -15,6 +15,7 @@ import {
   hasBetterAuthConfig,
   hasGoogleAuthConfig,
   hasMailConfig,
+  hasTurnstileConfig,
 } from "@/lib/env";
 import { sendMail } from "@/lib/mail";
 
@@ -125,6 +126,17 @@ export const auth =
             minUsernameLength: 3,
             maxUsernameLength: 24,
           }),
+          // Bots can't create accounts: sign-up needs a Turnstile token in the
+          // x-captcha-response header (see components/auth/register-form.tsx).
+          ...(hasTurnstileConfig()
+            ? [
+                captcha({
+                  provider: "cloudflare-turnstile",
+                  secretKey: env.turnstileSecretKey!,
+                  endpoints: ["/sign-up/email"],
+                }),
+              ]
+            : []),
         ],
         ...(hasGoogleAuthConfig()
           ? {

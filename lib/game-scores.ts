@@ -396,7 +396,11 @@ export async function saveGameScore({
     }
   }
 
-  if (existing && score <= existing.score) {
+  // A daily puzzle counts one run: the first saved score stands, even if a
+  // later run is better. Classic scores keep the best run.
+  const isDailyScope = normalizedScoreKey !== CLASSIC_SCORE_KEY;
+
+  if (existing && (isDailyScope || score <= existing.score)) {
     if (
       existing.isHidden === true ||
       existing.username !== username ||

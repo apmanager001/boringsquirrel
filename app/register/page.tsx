@@ -4,9 +4,11 @@ import { RegisterForm } from "@/components/auth/register-form";
 import GameCards from "@/components/games/gameCards";
 import { getAuthSession } from "@/lib/auth";
 import {
+  env,
   hasBetterAuthConfig,
   hasGoogleAuthConfig,
   hasMailConfig,
+  hasTurnstileConfig,
 } from "@/lib/env";
 import { buildMetadata } from "@/lib/site";
 
@@ -92,6 +94,9 @@ export default async function RegisterPage({
             googleEnabled={googleEnabled}
             mailEnabled={mailEnabled}
             callbackURL={callbackURL}
+            turnstileSiteKey={
+              hasTurnstileConfig() ? env.turnstileSiteKey : undefined
+            }
           />
           <div className="block sm:hidden">
             <GameCards items={featureCards} />

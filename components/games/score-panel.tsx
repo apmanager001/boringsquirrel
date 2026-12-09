@@ -39,6 +39,8 @@ export type ScorePanelProps = {
   scopeLabel?: string;
   compact?: boolean;
   showLeaderboard?: boolean;
+  /** Shown instead of the default copy when this run can't be submitted (e.g. a daily practice run). */
+  submitNote?: string;
 };
 
 export function ScorePanel({
@@ -51,6 +53,7 @@ export function ScorePanel({
   scopeLabel,
   compact = false,
   showLeaderboard = true,
+  submitNote,
 }: ScorePanelProps) {
   const [scoreboard, setScoreboard] = useState<ScoreboardResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -120,8 +123,11 @@ export function ScorePanel({
 
   const currentBest = scoreboard?.viewerBest;
   const candidateDetails = formatGameScoreDetails(gameSlug, details);
+  // A daily puzzle keeps the first saved run; classic play keeps the best one.
   const improvementAvailable =
-    canSubmit && score > 0 && (!currentBest || score > currentBest.score);
+    canSubmit &&
+    score > 0 &&
+    (!currentBest || (!isDailyScope && score > currentBest.score));
   const resolvedCallbackPath = callbackPath ?? gamePathForSlug(gameSlug);
   const loginHref = `/login?callbackURL=${encodeURIComponent(
     resolvedCallbackPath,
@@ -220,8 +226,11 @@ export function ScorePanel({
           : canSubmit
             ? improvementAvailable
               ? `This run is ready to submit as your ${bestLabel}.`
-              : `Your ${bestLabel} is already higher than this run.`
-            : `Finish the current run to submit a score for ${scopeName}.`;
+              : isDailyScope
+                ? `Your score for ${scopeName} is already saved. Daily puzzles count one run.`
+                : `Your ${bestLabel} is already higher than this run.`
+            : (submitNote ??
+              `Finish the current run to submit a score for ${scopeName}.`);
 
   return (
     <div className={cardClassName}>
@@ -276,8 +285,11 @@ export function ScorePanel({
               </button>
             ) : (
               <div className="rounded-xl border border-base-content/20 bg-surface/50 px-4 py-3 text-sm leading-7 text-base-content/78">
-                Keep pushing. This run did not beat your {bestLabel} of{" "}
-                {currentBest?.score ?? 0}.
+                {isDailyScope
+                  ? `Your daily score of ${currentBest?.score ?? 0} is already on the board.`
+                  : `Keep pushing. This run did not beat your ${bestLabel} of ${
+                      currentBest?.score ?? 0
+                    }.`}
               </div>
             )
           ) : null

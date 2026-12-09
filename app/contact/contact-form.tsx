@@ -1,28 +1,9 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
-import Script from "next/script";
+import { useActionState, useState } from "react";
 import { Send } from "lucide-react";
 import { sendContactForm, type ContactFormState } from "@/app/contact/actions";
-
-type TurnstileRenderOptions = {
-  sitekey: string;
-  callback: (token: string) => void;
-  "expired-callback"?: () => void;
-  "error-callback"?: () => void;
-};
-
-declare global {
-  interface Window {
-    turnstile?: {
-      render: (
-        container: HTMLElement,
-        options: TurnstileRenderOptions,
-      ) => string;
-      reset: (widgetId: string) => void;
-    };
-  }
-}
+import { TurnstileWidget } from "@/components/turnstile-widget";
 
 export function ContactForm({
   turnstileSiteKey,
@@ -34,9 +15,8 @@ export function ContactForm({
     message: "",
   };
 
-  const turnstileContainerRef = useRef<HTMLDivElement>(null);
-  const turnstileWidgetIdRef = useRef<string | null>(null);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
 
   async function contactFormAction(
     previousState: ContactFormState,
@@ -46,10 +26,7 @@ export function ContactForm({
 
     // Turnstile tokens are single-use, so reset the widget and clear the
     // token, forcing a fresh challenge before the next submit attempt.
-    setTurnstileToken(null);
-    if (turnstileWidgetIdRef.current) {
-      window.turnstile?.reset(turnstileWidgetIdRef.current);
-    }
+    setTurnstileResetKey((key) => key + 1);
 
     return result;
   }
@@ -58,26 +35,6 @@ export function ContactForm({
     contactFormAction,
     initialState,
   );
-
-  function renderTurnstileWidget() {
-    if (
-      !turnstileSiteKey ||
-      !turnstileContainerRef.current ||
-      !window.turnstile
-    ) {
-      return;
-    }
-
-    turnstileWidgetIdRef.current = window.turnstile.render(
-      turnstileContainerRef.current,
-      {
-        sitekey: turnstileSiteKey,
-        callback: (token) => setTurnstileToken(token),
-        "expired-callback": () => setTurnstileToken(null),
-        "error-callback": () => setTurnstileToken(null),
-      },
-    );
-  }
 
   return (
     <form action={formAction} className="card-surface rounded-2xl p-6 sm:p-8">
@@ -149,14 +106,12 @@ export function ContactForm({
       </label>
 
       {turnstileSiteKey ? (
-        <>
-          <Script
-            src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
-            strategy="afterInteractive"
-            onReady={renderTurnstileWidget}
-          />
-          <div className="mt-5" ref={turnstileContainerRef} />
-        </>
+        <TurnstileWidget
+          siteKey={turnstileSiteKey}
+          onToken={setTurnstileToken}
+          resetKey={turnstileResetKey}
+          className="mt-5"
+        />
       ) : null}
 
       {state.message ? (

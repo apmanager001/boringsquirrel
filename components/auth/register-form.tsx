@@ -11,6 +11,7 @@ import {
 } from "react";
 import { CheckCircle2, LoaderCircle, UserRoundPlus } from "lucide-react";
 import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
+import { TurnstileWidget } from "@/components/turnstile-widget";
 import { authClient } from "@/lib/auth-client";
 import { registerSchema, usernameSchema } from "@/lib/auth-schemas";
 
@@ -19,6 +20,8 @@ type RegisterFormProps = {
   googleEnabled: boolean;
   mailEnabled: boolean;
   callbackURL?: string;
+  /** When set, sign-up needs a Turnstile challenge (checked by better-auth). */
+  turnstileSiteKey?: string;
 };
 
 type RegisterField = "username" | "displayName" | "email" | "password";
@@ -37,6 +40,7 @@ export function RegisterForm({
   googleEnabled,
   mailEnabled,
   callbackURL = "/settings",
+  turnstileSiteKey,
 }: RegisterFormProps) {
   const router = useRouter();
   const [username, setUsername] = useState("");
@@ -57,6 +61,9 @@ export function RegisterForm({
     message: "",
   });
   const [success, setSuccess] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
+  const needsTurnstile = Boolean(turnstileSiteKey);
   const deferredUsername = useDeferredValue(username.trim());
   const [pending, startTransition] = useTransition();
   const loginHref =
@@ -202,6 +209,11 @@ export function RegisterForm({
       return;
     }
 
+    if (needsTurnstile && !turnstileToken) {
+      setMessage("Please complete the verification challenge first.");
+      return;
+    }
+
     startTransition(async () => {
       const normalizedDisplayName =
         parsed.data.displayName?.trim() || parsed.data.username;
@@ -212,7 +224,15 @@ export function RegisterForm({
         email: parsed.data.email.toLowerCase(),
         password: parsed.data.password,
         callbackURL: postRegisterRedirect,
+        fetchOptions: turnstileToken
+          ? { headers: { "x-captcha-response": turnstileToken } }
+          : undefined,
       });
+
+      // Turnstile tokens are single-use: get a fresh one for any retry.
+      if (needsTurnstile) {
+        setTurnstileResetKey((key) => key + 1);
+      }
 
       if (result.error) {
         setSuccess(false);
@@ -333,6 +353,14 @@ export function RegisterForm({
           ) : null}
         </label>
 
+        {turnstileSiteKey ? (
+          <TurnstileWidget
+            siteKey={turnstileSiteKey}
+            onToken={setTurnstileToken}
+            resetKey={turnstileResetKey}
+          />
+        ) : null}
+
         {message ? (
           <div
             className={`rounded-xl px-4 py-3 text-sm leading-7 ${
@@ -348,7 +376,12 @@ export function RegisterForm({
         <div className="flex flex-col gap-3">
           <button
             type="submit"
-            disabled={pending || !authEnabled || !mailEnabled}
+            disabled={
+              pending ||
+              !authEnabled ||
+              !mailEnabled ||
+              (needsTurnstile && !turnstileToken)
+            }
             className="btn btn-primary"
           >
             {pending ? (

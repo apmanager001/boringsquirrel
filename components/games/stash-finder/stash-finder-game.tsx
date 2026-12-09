@@ -9,10 +9,15 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-import Link from "next/link";
 import { Ear, Nut, RefreshCw, Sparkles, Wind, Zap } from "lucide-react";
+import {
+  DAILY_PRACTICE_NOTE,
+  DailyRunCard,
+  useDailyRun,
+} from "@/components/games/daily-run";
 import { GameOverModal } from "@/components/games/game-over-modal";
-import type { GameScoreStat } from "@/components/games/gameScores";
+import GameScores, { type GameScoreStat } from "@/components/games/gameScores";
+import { LazyScorePanel } from "@/components/games/lazy-score-panel";
 import type { ScorePanelProps } from "@/components/games/score-panel";
 import {
   buildGamePlayHref,
@@ -82,11 +87,6 @@ type CompletedRun = {
   description: string;
 };
 
-type DailyRecord = Pick<
-  CompletedRun,
-  "score" | "clearedChambers" | "acornsFound" | "goldenAcorns" | "ending"
->;
-
 const introMessage: Message = {
   tone: "neutral",
   kicker: "How to play",
@@ -95,21 +95,6 @@ const introMessage: Message = {
 };
 
 const clueKey = (pos: Pos) => `${pos.row}:${pos.col}`;
-
-function dailyStorageKey(dayKey: string) {
-  return `bs-stash-finder-daily:${dayKey}`;
-}
-
-function readDailyRecord(dayKey: string | null): DailyRecord | null {
-  if (!dayKey || typeof window === "undefined") return null;
-
-  try {
-    const raw = window.localStorage.getItem(dailyStorageKey(dayKey));
-    return raw ? (JSON.parse(raw) as DailyRecord) : null;
-  } catch {
-    return null;
-  }
-}
 
 function prefersReducedMotion() {
   return (
@@ -220,6 +205,22 @@ function StatBox({
 }
 
 
+function buildScoreDetails(
+  run: CompletedRun | null,
+  sniffsUsed: number,
+  listensUsed: number,
+) {
+  return {
+    clearedChambers: run?.clearedChambers ?? 0,
+    acornsFound: run?.acornsFound ?? 0,
+    goldenAcorns: run?.goldenAcorns ?? 0,
+    elapsedSeconds: run?.elapsedSeconds ?? 0,
+    ending: run?.ending ?? null,
+    sniffsUsed,
+    listensUsed,
+  };
+}
+
 type StashFinderGameProps = {
   mode?: PuzzlePlayMode;
   dayKey?: string | null;
@@ -229,9 +230,12 @@ export function StashFinderGame({ mode = "classic", dayKey = null }: StashFinder
   const isDaily = mode === "daily" && Boolean(dayKey);
   const dailyLabel = isDaily && dayKey ? formatDailyPuzzleDate(dayKey) : null;
 
-  const [dailyRecord, setDailyRecord] = useState<DailyRecord | null>(() =>
-    isDaily ? readDailyRecord(dayKey) : null,
-  );
+  const daily = useDailyRun({
+    gameSlug: GAME_SLUG,
+    dayKey: isDaily ? dayKey : null,
+    // Where daily runs were kept before every game shared useDailyRun.
+    legacyStorageKey: dayKey ? `bs-stash-finder-daily:${dayKey}` : null,
+  });
   const [seed, setSeed] = useState(() =>
     isDaily && dayKey ? createDailySeed(dayKey) : createRunSeed(),
   );
@@ -256,7 +260,7 @@ export function StashFinderGame({ mode = "classic", dayKey = null }: StashFinder
   const [bestScore, setBestScore] = useState(0);
   // Daily runs after the first finished one (or after a restart) are practice:
   // they can't be saved to the daily leaderboard.
-  const [practice, setPractice] = useState(false);
+  const practice = daily.practice;
 
   const timeoutsRef = useRef<number[]>([]);
 
@@ -322,20 +326,14 @@ export function StashFinderGame({ mode = "classic", dayKey = null }: StashFinder
     setCompleted(run);
     setBestScore((best) => Math.max(best, run.score));
 
-    if (isDaily && dayKey && !practice) {
-      const record: DailyRecord = {
-        score: run.score,
-        clearedChambers: run.clearedChambers,
-        acornsFound: run.acornsFound,
-        goldenAcorns: run.goldenAcorns,
-        ending: run.ending,
-      };
-      try {
-        window.localStorage.setItem(dailyStorageKey(dayKey), JSON.stringify(record));
-      } catch {
-        // Storage can be unavailable (private mode); the run still counts.
-      }
-    }
+    daily.recordRun({
+      score: run.score,
+      canSubmit: run.score > 0,
+      details: buildScoreDetails(run, SNIFFS_PER_RUN - sniffsLeft, LISTENS_PER_RUN - listensLeft),
+      summary: `You scored ${formatScore(run.score)} points, dug ${run.clearedChambers} row${
+        run.clearedChambers === 1 ? "" : "s"
+      } deep and ended with: ${run.ending.toLowerCase()}.`,
+    });
   }
 
   function finishDig(cell: Cell) {
@@ -496,7 +494,7 @@ export function StashFinderGame({ mode = "classic", dayKey = null }: StashFinder
   function restart() {
     timeoutsRef.current.forEach((id) => window.clearTimeout(id));
     timeoutsRef.current = [];
-    if (isDaily) setPractice(true);
+    if (isDaily) daily.startPractice();
     setSeed(isDaily && dayKey ? createDailySeed(dayKey) : createRunSeed());
     setRunId((id) => id + 1);
     setStartedAt(Date.now());
@@ -544,41 +542,22 @@ export function StashFinderGame({ mode = "classic", dayKey = null }: StashFinder
   });
 
   useEffect(() => {
-    if (dailyRecord) return;
+    if (daily.locked) return;
     const listener = (event: KeyboardEvent) => onKey(event);
     window.addEventListener("keydown", listener);
     return () => window.removeEventListener("keydown", listener);
-  }, [dailyRecord]);
+  }, [daily.locked]);
 
-  if (dailyRecord && dailyLabel) {
+  if (daily.locked && daily.record && dayKey) {
     return (
-      <div className="card-surface rounded-2xl p-6 sm:p-8">
-        <p className="section-kicker">Daily burrow · {dailyLabel}</p>
-        <h2 className="display-font mt-2 text-3xl font-semibold">
-          You&apos;ve already dug today&apos;s burrow.
-        </h2>
-        <p className="mt-3 max-w-2xl leading-7 text-base-content/75">
-          You scored {formatScore(dailyRecord.score)} points, dug{" "}
-          {dailyRecord.clearedChambers} row
-          {dailyRecord.clearedChambers === 1 ? "" : "s"} deep and ended with:{" "}
-          {dailyRecord.ending.toLowerCase()}. A new burrow opens tomorrow.
-        </p>
-        <div className="mt-5 flex flex-wrap gap-3">
-          <Link href={buildGamePlayHref(GAME_SLUG)} className="btn btn-primary">
-            Play free dig
-          </Link>
-          <button
-            type="button"
-            className="btn btn-ghost"
-            onClick={() => {
-              setPractice(true);
-              setDailyRecord(null);
-            }}
-          >
-            Dig it again (practice)
-          </button>
-        </div>
-      </div>
+      <DailyRunCard
+        gameSlug={GAME_SLUG}
+        gameName="Stash Finder"
+        dayKey={dayKey}
+        record={daily.record}
+        freePlayLabel="Play free dig"
+        onPractice={daily.startPractice}
+      />
     );
   }
 
@@ -589,7 +568,12 @@ export function StashFinderGame({ mode = "classic", dayKey = null }: StashFinder
         { label: "Golden", value: completed.goldenAcorns },
         { label: "Time", value: formatStashFinderTime(completed.elapsedSeconds) },
       ]
-    : [];
+    : [
+        { label: "Depth", value: level },
+        { label: "Acorns", value: acornsFound },
+        { label: "Golden", value: goldens },
+        { label: "Energy", value: `${energy}/${MAX_ENERGY}` },
+      ];
 
   const scorePanelProps = {
     gameSlug: GAME_SLUG,
@@ -598,16 +582,13 @@ export function StashFinderGame({ mode = "classic", dayKey = null }: StashFinder
     callbackPath:
       isDaily && dayKey ? buildGamePlayHref(GAME_SLUG, { mode: "daily", dayKey }) : undefined,
     scopeLabel: dailyLabel ? `the ${dailyLabel} burrow` : undefined,
-    details: {
-      clearedChambers: completed?.clearedChambers ?? 0,
-      acornsFound: completed?.acornsFound ?? 0,
-      goldenAcorns: completed?.goldenAcorns ?? 0,
-      elapsedSeconds: completed?.elapsedSeconds ?? 0,
-      ending: completed?.ending ?? null,
-      sniffsUsed: SNIFFS_PER_RUN - sniffsLeft,
-      listensUsed: LISTENS_PER_RUN - listensLeft,
-    },
-    canSubmit: Boolean(completed) && (completed?.score ?? 0) > 0 && !(isDaily && practice),
+    details: buildScoreDetails(
+      completed,
+      SNIFFS_PER_RUN - sniffsLeft,
+      LISTENS_PER_RUN - listensLeft,
+    ),
+    canSubmit: Boolean(completed) && (completed?.score ?? 0) > 0 && !practice,
+    submitNote: practice ? DAILY_PRACTICE_NOTE : undefined,
   } satisfies ScorePanelProps;
 
   const toolHint =
@@ -653,375 +634,384 @@ export function StashFinderGame({ mode = "classic", dayKey = null }: StashFinder
         onRestart={restart}
       />
 
-      <div className="rounded-2xl border border-amber-950/40 bg-[#1d130c] p-3 text-amber-50 shadow-[0_24px_60px_rgba(28,16,8,0.35)] sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="text-xs uppercase tracking-[0.24em] text-amber-100/55">
-              {isDaily ? `Daily burrow · ${dailyLabel}` : "Free dig"}
-              {isDaily && practice ? " · practice" : ""}
-            </p>
-            <h2 className="display-font mt-1 text-2xl font-semibold sm:text-3xl">
-              Depth {level} · {nextLayer.name}
-            </h2>
+      <div className="flex flex-col gap-6 xl:flex-row">
+        <div className="min-w-0 flex-1 rounded-2xl border border-amber-950/40 bg-[#1d130c] p-3 text-amber-50 shadow-[0_24px_60px_rgba(28,16,8,0.35)] sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-xs uppercase tracking-[0.24em] text-amber-100/55">
+                {isDaily ? `Daily burrow · ${dailyLabel}` : "Free dig"}
+                {isDaily && practice ? " · practice" : ""}
+              </p>
+              <h2 className="display-font mt-1 text-2xl font-semibold sm:text-3xl">
+                Depth {level} · {nextLayer.name}
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={restart}
+              className="btn btn-sm border-amber-100/20 bg-amber-50/10 text-amber-50 hover:border-amber-100/35 hover:bg-amber-50/15"
+            >
+              <RefreshCw className="size-4" aria-hidden />
+              {isDaily ? "Restart" : "New burrow"}
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={restart}
-            className="btn btn-sm border-amber-100/20 bg-amber-50/10 text-amber-50 hover:border-amber-100/35 hover:bg-amber-50/15"
-          >
-            <RefreshCw className="size-4" aria-hidden />
-            {isDaily ? "Restart" : "New burrow"}
-          </button>
-        </div>
 
-        <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1fr)_15rem]">
-          <div>
-            <div className="flex justify-center rounded-xl border border-amber-950/50 bg-[#140c07]">
-              <div
-                className="relative overflow-hidden rounded-xl transition-[width] duration-500"
-                style={boardStyle}
-              >
-                <svg
-                  viewBox={`0 ${firstRow * U} ${VIEW_W} ${rowCount * U}`}
-                  className="absolute inset-0 block size-full"
-                  aria-hidden="true"
+          <div className="mt-4 grid gap-4">
+            <div>
+              <div className="flex justify-center rounded-xl border border-amber-950/50 bg-[#140c07]">
+                <div
+                  className="relative overflow-hidden rounded-xl transition-[width] duration-500"
+                  style={boardStyle}
                 >
-                  {visibleRows.map((row) => {
-                    if (row === 0) {
+                  <svg
+                    viewBox={`0 ${firstRow * U} ${VIEW_W} ${rowCount * U}`}
+                    className="absolute inset-0 block size-full"
+                    aria-hidden="true"
+                  >
+                    {visibleRows.map((row) => {
+                      if (row === 0) {
+                        return (
+                          <g key="surface">
+                            <rect x="0" y="0" width={VIEW_W} height={U} fill="#2b2230" />
+                            <rect x="0" y={U - 12} width={VIEW_W} height="12" fill="#5f7a3a" />
+                            <rect x="0" y={U - 3} width={VIEW_W} height="3" fill="#3f5626" />
+                          </g>
+                        );
+                      }
+                      const data = rows[row];
+                      const layer = layerForLevel(row);
+                      const startsLayer = row === 1 || layerForLevel(row - 1).name !== layer.name;
+                      const fogged = row > level + 2;
+
                       return (
-                        <g key="surface">
-                          <rect x="0" y="0" width={VIEW_W} height={U} fill="#2b2230" />
-                          <rect x="0" y={U - 12} width={VIEW_W} height="12" fill="#5f7a3a" />
-                          <rect x="0" y={U - 3} width={VIEW_W} height="3" fill="#3f5626" />
+                        <g key={`row-${row}`}>
+                          <rect x="0" y={row * U} width={VIEW_W} height={U} fill={layer.colors[0]} />
+                          <rect x="0" y={row * U} width={VIEW_W} height={U} fill={layer.colors[1]} opacity={(row % 3) * 0.25} />
+                          {[...Array(GRID_COLS).keys()].map((col) => (
+                            <rect
+                              key={col}
+                              x={col * U}
+                              y={row * U}
+                              width={U}
+                              height={U}
+                              fill="#000"
+                              fillOpacity={(row + col) % 2 ? 0.08 : 0}
+                              stroke="#000"
+                              strokeOpacity="0.22"
+                            />
+                          ))}
+                          {startsLayer ? (
+                            <text
+                              x={VIEW_W - 6}
+                              y={row * U + 13}
+                              textAnchor="end"
+                              fontSize="10"
+                              fontWeight="600"
+                              fill="#fde7c7"
+                              opacity="0.5"
+                            >
+                              {layer.name.toUpperCase()}
+                            </text>
+                          ) : null}
+                          {!fogged && data
+                            ? data.cells
+                                .filter((cell) => cell.rock)
+                                .map((cell) => {
+                                  const c = cellCenter(cell);
+                                  return <Rock key={`rock-${cell.col}`} x={c.x} y={c.y} />;
+                                })
+                            : null}
+                          {fogged ? (
+                            <rect x="0" y={row * U} width={VIEW_W} height={U} fill="#000" opacity="0.4" />
+                          ) : null}
                         </g>
                       );
-                    }
-                    const data = rows[row];
-                    const layer = layerForLevel(row);
-                    const startsLayer = row === 1 || layerForLevel(row - 1).name !== layer.name;
-                    const fogged = row > level + 2;
+                    })}
 
-                    return (
-                      <g key={`row-${row}`}>
-                        <rect x="0" y={row * U} width={VIEW_W} height={U} fill={layer.colors[0]} />
-                        <rect x="0" y={row * U} width={VIEW_W} height={U} fill={layer.colors[1]} opacity={(row % 3) * 0.25} />
-                        {[...Array(GRID_COLS).keys()].map((col) => (
-                          <rect
-                            key={col}
-                            x={col * U}
-                            y={row * U}
-                            width={U}
-                            height={U}
-                            fill="#000"
-                            fillOpacity={(row + col) % 2 ? 0.08 : 0}
-                            stroke="#000"
-                            strokeOpacity="0.22"
-                          />
-                        ))}
-                        {startsLayer ? (
-                          <text
-                            x={VIEW_W - 6}
-                            y={row * U + 13}
-                            textAnchor="end"
-                            fontSize="10"
-                            fontWeight="600"
-                            fill="#fde7c7"
-                            opacity="0.5"
-                          >
-                            {layer.name.toUpperCase()}
-                          </text>
-                        ) : null}
-                        {!fogged && data
-                          ? data.cells
-                              .filter((cell) => cell.rock)
-                              .map((cell) => {
-                                const c = cellCenter(cell);
-                                return <Rock key={`rock-${cell.col}`} x={c.x} y={c.y} />;
-                              })
-                          : null}
-                        {fogged ? (
-                          <rect x="0" y={row * U} width={VIEW_W} height={U} fill="#000" opacity="0.4" />
-                        ) : null}
+                    {/* Dug tunnel and chambers */}
+                    <ellipse cx={surface.x} cy={surface.y + 2} rx="18" ry="6" fill="#0f0905" />
+                    <path d={tunnelD} fill="none" stroke="#120a05" strokeWidth="20" strokeLinecap="round" strokeLinejoin="round" />
+                    {pathPoints.slice(1).map((p, i) => (
+                      <ellipse key={i} cx={p.x} cy={p.y + 6} rx="24" ry="17" fill="#120a05" />
+                    ))}
+                    {digTo ? (
+                      <path
+                        key={`${digTo.x}-${digTo.y}`}
+                        className={phase === "digging" ? "burrow-dig" : undefined}
+                        d={`M${digFrom.x} ${digFrom.y}L${digTo.x} ${digTo.y}`}
+                        pathLength={1}
+                        fill="none"
+                        stroke="#120a05"
+                        strokeWidth="20"
+                        strokeLinecap="round"
+                      />
+                    ) : null}
+
+                    {/* Reachable cells glow softly */}
+                    {phase === "choosing"
+                      ? reachable.map((cell) => {
+                          const c = cellCenter(cell);
+                          return (
+                            <rect
+                              key={`reach-${cell.col}`}
+                              x={c.x - U / 2 + 3}
+                              y={c.y - U / 2 + 3}
+                              width={U - 6}
+                              height={U - 6}
+                              rx="8"
+                              fill="#fbbf24"
+                              opacity="0.12"
+                            />
+                          );
+                        })
+                      : null}
+
+                    {/* Hazard reveal */}
+                    {phase === "ended" && digTarget?.hazard ? (
+                      <g>
+                        <circle cx={cellCenter(digTarget).x} cy={cellCenter(digTarget).y} r="24" fill="#7f1d1d" opacity="0.9" />
+                        <text
+                          x={cellCenter(digTarget).x}
+                          y={cellCenter(digTarget).y + 4}
+                          textAnchor="middle"
+                          fontSize="11"
+                          fontWeight="700"
+                          fill="#fecaca"
+                        >
+                          {HAZARDS[digTarget.hazard].name.split(" ")[0]}!
+                        </text>
                       </g>
-                    );
-                  })}
+                    ) : null}
 
-                  {/* Dug tunnel and chambers */}
-                  <ellipse cx={surface.x} cy={surface.y + 2} rx="18" ry="6" fill="#0f0905" />
-                  <path d={tunnelD} fill="none" stroke="#120a05" strokeWidth="20" strokeLinecap="round" strokeLinejoin="round" />
-                  {pathPoints.slice(1).map((p, i) => (
-                    <ellipse key={i} cx={p.x} cy={p.y + 6} rx="24" ry="17" fill="#120a05" />
-                  ))}
-                  {digTo ? (
-                    <path
-                      key={`${digTo.x}-${digTo.y}`}
-                      className={phase === "digging" ? "burrow-dig" : undefined}
-                      d={`M${digFrom.x} ${digFrom.y}L${digTo.x} ${digTo.y}`}
-                      pathLength={1}
-                      fill="none"
-                      stroke="#120a05"
-                      strokeWidth="20"
-                      strokeLinecap="round"
-                    />
-                  ) : null}
+                    {gain ? (
+                      <text
+                        key={gain.id}
+                        className="stash-float"
+                        x={cellCenter(gain.pos).x}
+                        y={cellCenter(gain.pos).y - 22}
+                        textAnchor="middle"
+                        fontSize="16"
+                        fontWeight="800"
+                        fill="#fde68a"
+                      >
+                        +{gain.amount}
+                      </text>
+                    ) : null}
 
-                  {/* Reachable cells glow softly */}
+                    <g
+                      style={{
+                        transform: `translate(${squirrelSpot.x}px, ${squirrelSpot.y}px)`,
+                        transition: `transform ${DIG_MS}ms ease-in-out`,
+                      }}
+                    >
+                      {phase === "digging" ? (
+                        <g>
+                          {[-12, 10, -4].map((dx, index) => (
+                            <circle
+                              key={index}
+                              className="dirt-fly"
+                              cx={dx / 2}
+                              cy={-2}
+                              r="3"
+                              fill="#a4723f"
+                              style={{ "--dx": `${dx}px` } as CSSProperties}
+                            />
+                          ))}
+                        </g>
+                      ) : null}
+                      <g transform="scale(0.85)">
+                        <Squirrel flip={facingLeft} idle={phase === "choosing"} />
+                      </g>
+                    </g>
+                  </svg>
+
                   {phase === "choosing"
                     ? reachable.map((cell) => {
-                        const c = cellCenter(cell);
+                        const offset = cell.col - pos.col;
+                        const direction = DIRECTIONS[offset];
+                        const clue = clues[clueKey(cell)] ?? {};
+                        const clueText = [
+                          clue.sniffed ? lootClue(cell) : null,
+                          clue.listened ? listenClue(cell) : null,
+                        ]
+                          .filter(Boolean)
+                          .join(", ");
+                        const usedTool =
+                          tool === "sniff" ? clue.sniffed : tool === "listen" ? clue.listened : false;
+                        const action = tool === "sniff" ? "Sniff" : tool === "listen" ? "Listen" : "Dig";
+                        const ring = clue.listened
+                          ? cell.hazard
+                            ? "border-red-400 bg-red-950/70"
+                            : "border-lime-300 bg-lime-950/60"
+                          : tool
+                            ? "border-amber-200 bg-amber-300/85 text-[#2a1708]"
+                            : "border-amber-200/80 bg-[#2a1708]/75";
+
                         return (
-                          <rect
-                            key={`reach-${cell.col}`}
-                            x={c.x - U / 2 + 3}
-                            y={c.y - U / 2 + 3}
-                            width={U - 6}
-                            height={U - 6}
-                            rx="8"
-                            fill="#fbbf24"
-                            opacity="0.12"
-                          />
+                          <button
+                            key={`cell-${cell.col}`}
+                            type="button"
+                            onClick={() => handleCell(cell)}
+                            disabled={Boolean(usedTool) || (!tool && tooTired)}
+                            aria-label={`${action} ${direction.name}${clueText ? `, ${clueText}` : ""}`}
+                            aria-keyshortcuts={direction.key}
+                            className={`absolute z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-xl border-2 text-amber-50 transition hover:scale-105 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-amber-200 disabled:cursor-not-allowed disabled:opacity-55 ${ring} ${tool && !usedTool ? "animate-pulse" : ""}`}
+                            style={{
+                              left: `${((cell.col + 0.5) / GRID_COLS) * 100}%`,
+                              top: `${((cell.row - firstRow + 0.5) / rowCount) * 100}%`,
+                              width: `${88 / GRID_COLS}%`,
+                              height: `${88 / rowCount}%`,
+                            }}
+                          >
+                            <span className="text-sm font-bold leading-none" aria-hidden="true">
+                              {direction.key}
+                            </span>
+                            {clue.sniffed ? (
+                              <span
+                                className="mt-0.5 inline-flex items-center gap-0.5 text-[0.65rem] font-semibold leading-none"
+                                aria-hidden="true"
+                              >
+                                {cell.golden ? <AcornGlyph golden size={10} /> : <AcornGlyph size={10} />}
+                                {cell.acorns + (cell.golden ? "+" : "")}
+                              </span>
+                            ) : null}
+                          </button>
                         );
                       })
                     : null}
 
-                  {/* Hazard reveal */}
-                  {phase === "ended" && digTarget?.hazard ? (
-                    <g>
-                      <circle cx={cellCenter(digTarget).x} cy={cellCenter(digTarget).y} r="24" fill="#7f1d1d" opacity="0.9" />
-                      <text
-                        x={cellCenter(digTarget).x}
-                        y={cellCenter(digTarget).y + 4}
-                        textAnchor="middle"
-                        fontSize="11"
-                        fontWeight="700"
-                        fill="#fecaca"
-                      >
-                        {HAZARDS[digTarget.hazard].name.split(" ")[0]}!
-                      </text>
-                    </g>
-                  ) : null}
-
-                  {gain ? (
-                    <text
-                      key={gain.id}
-                      className="stash-float"
-                      x={cellCenter(gain.pos).x}
-                      y={cellCenter(gain.pos).y - 22}
-                      textAnchor="middle"
-                      fontSize="16"
-                      fontWeight="800"
-                      fill="#fde68a"
-                    >
-                      +{gain.amount}
-                    </text>
-                  ) : null}
-
-                  <g
-                    style={{
-                      transform: `translate(${squirrelSpot.x}px, ${squirrelSpot.y}px)`,
-                      transition: `transform ${DIG_MS}ms ease-in-out`,
-                    }}
-                  >
-                    {phase === "digging" ? (
-                      <g>
-                        {[-12, 10, -4].map((dx, index) => (
-                          <circle
-                            key={index}
-                            className="dirt-fly"
-                            cx={dx / 2}
-                            cy={-2}
-                            r="3"
-                            fill="#a4723f"
-                            style={{ "--dx": `${dx}px` } as CSSProperties}
-                          />
-                        ))}
-                      </g>
-                    ) : null}
-                    <g transform="scale(0.85)">
-                      <Squirrel flip={facingLeft} idle={phase === "choosing"} />
-                    </g>
-                  </g>
-                </svg>
-
-                {phase === "choosing"
-                  ? reachable.map((cell) => {
-                      const offset = cell.col - pos.col;
-                      const direction = DIRECTIONS[offset];
-                      const clue = clues[clueKey(cell)] ?? {};
-                      const clueText = [
-                        clue.sniffed ? lootClue(cell) : null,
-                        clue.listened ? listenClue(cell) : null,
-                      ]
-                        .filter(Boolean)
-                        .join(", ");
-                      const usedTool =
-                        tool === "sniff" ? clue.sniffed : tool === "listen" ? clue.listened : false;
-                      const action = tool === "sniff" ? "Sniff" : tool === "listen" ? "Listen" : "Dig";
-                      const ring = clue.listened
-                        ? cell.hazard
-                          ? "border-red-400 bg-red-950/70"
-                          : "border-lime-300 bg-lime-950/60"
-                        : tool
-                          ? "border-amber-200 bg-amber-300/85 text-[#2a1708]"
-                          : "border-amber-200/80 bg-[#2a1708]/75";
-
-                      return (
-                        <button
-                          key={`cell-${cell.col}`}
-                          type="button"
-                          onClick={() => handleCell(cell)}
-                          disabled={Boolean(usedTool) || (!tool && tooTired)}
-                          aria-label={`${action} ${direction.name}${clueText ? `, ${clueText}` : ""}`}
-                          aria-keyshortcuts={direction.key}
-                          className={`absolute z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-xl border-2 text-amber-50 transition hover:scale-105 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-amber-200 disabled:cursor-not-allowed disabled:opacity-55 ${ring} ${tool && !usedTool ? "animate-pulse" : ""}`}
-                          style={{
-                            left: `${((cell.col + 0.5) / GRID_COLS) * 100}%`,
-                            top: `${((cell.row - firstRow + 0.5) / rowCount) * 100}%`,
-                            width: `${88 / GRID_COLS}%`,
-                            height: `${88 / rowCount}%`,
-                          }}
-                        >
-                          <span className="text-sm font-bold leading-none" aria-hidden="true">
-                            {direction.key}
-                          </span>
-                          {clue.sniffed ? (
-                            <span
-                              className="mt-0.5 inline-flex items-center gap-0.5 text-[0.65rem] font-semibold leading-none"
-                              aria-hidden="true"
-                            >
-                              {cell.golden ? <AcornGlyph golden size={10} /> : <AcornGlyph size={10} />}
-                              {cell.acorns + (cell.golden ? "+" : "")}
-                            </span>
-                          ) : null}
-                        </button>
-                      );
-                    })
-                  : null}
-
-                <div className="pointer-events-none absolute right-2 top-2 rounded-full bg-black/50 px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-amber-100/85">
-                  {toolHint ??
-                    `${reachable.length} way${reachable.length === 1 ? "" : "s"} down · ${dangersInReach} danger${dangersInReach === 1 ? "" : "s"}`}
+                  <div className="pointer-events-none absolute right-2 top-2 rounded-full bg-black/50 px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-amber-100/85">
+                    {toolHint ??
+                      `${reachable.length} way${reachable.length === 1 ? "" : "s"} down · ${dangersInReach} danger${dangersInReach === 1 ? "" : "s"}`}
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Squirrel senses">
-              <button
-                type="button"
-                onClick={() => toggleTool("sniff")}
-                disabled={busy || sniffsLeft === 0}
-                aria-pressed={tool === "sniff"}
-                aria-keyshortcuts="S"
-                className={`btn btn-sm ${
-                  tool === "sniff"
-                    ? "border-amber-200 bg-amber-300 text-[#2a1708] hover:bg-amber-200"
-                    : "border-amber-100/20 bg-amber-50/10 text-amber-50 hover:bg-amber-50/15"
-                }`}
-              >
-                <Wind className="size-4" aria-hidden />
-                Sniff ({sniffsLeft})
-              </button>
-              <button
-                type="button"
-                onClick={() => toggleTool("listen")}
-                disabled={busy || listensLeft === 0}
-                aria-pressed={tool === "listen"}
-                aria-keyshortcuts="L"
-                className={`btn btn-sm ${
-                  tool === "listen"
-                    ? "border-amber-200 bg-amber-300 text-[#2a1708] hover:bg-amber-200"
-                    : "border-amber-100/20 bg-amber-50/10 text-amber-50 hover:bg-amber-50/15"
-                }`}
-              >
-                <Ear className="size-4" aria-hidden />
-                Listen ({listensLeft})
-              </button>
-              <button
-                type="button"
-                onClick={eatAcorn}
-                disabled={busy || acorns === 0 || energy >= MAX_ENERGY}
-                aria-keyshortcuts="E"
-                className={`btn btn-sm ${
-                  tooTired && acorns > 0
-                    ? "border-amber-200 bg-amber-300 text-[#2a1708] hover:bg-amber-200"
-                    : "border-amber-100/20 bg-amber-50/10 text-amber-50 hover:bg-amber-50/15"
-                }`}
-              >
-                <Nut className="size-4" aria-hidden />
-                Eat an acorn (+{ENERGY_PER_ACORN} energy)
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 xl:grid-cols-1 xl:content-start">
-            <StatBox label="Score" sub={bestScore > 0 ? `Best this visit ${formatScore(bestScore)}` : undefined}>
-              {formatScore(score)}
-            </StatBox>
-            <StatBox label="Energy" sub={`Digging here costs ${digCost}`}>
-              <div className="flex items-center gap-2">
-                <Zap className="size-5 text-amber-300" aria-hidden />
-                <span>
-                  {energy}
-                  <span className="text-base text-amber-100/50">/{MAX_ENERGY}</span>
-                </span>
+              <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Squirrel senses">
+                <button
+                  type="button"
+                  onClick={() => toggleTool("sniff")}
+                  disabled={busy || sniffsLeft === 0}
+                  aria-pressed={tool === "sniff"}
+                  aria-keyshortcuts="S"
+                  className={`btn btn-sm ${
+                    tool === "sniff"
+                      ? "border-amber-200 bg-amber-300 text-[#2a1708] hover:bg-amber-200"
+                      : "border-amber-100/20 bg-amber-50/10 text-amber-50 hover:bg-amber-50/15"
+                  }`}
+                >
+                  <Wind className="size-4" aria-hidden />
+                  Sniff ({sniffsLeft})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => toggleTool("listen")}
+                  disabled={busy || listensLeft === 0}
+                  aria-pressed={tool === "listen"}
+                  aria-keyshortcuts="L"
+                  className={`btn btn-sm ${
+                    tool === "listen"
+                      ? "border-amber-200 bg-amber-300 text-[#2a1708] hover:bg-amber-200"
+                      : "border-amber-100/20 bg-amber-50/10 text-amber-50 hover:bg-amber-50/15"
+                  }`}
+                >
+                  <Ear className="size-4" aria-hidden />
+                  Listen ({listensLeft})
+                </button>
+                <button
+                  type="button"
+                  onClick={eatAcorn}
+                  disabled={busy || acorns === 0 || energy >= MAX_ENERGY}
+                  aria-keyshortcuts="E"
+                  className={`btn btn-sm ${
+                    tooTired && acorns > 0
+                      ? "border-amber-200 bg-amber-300 text-[#2a1708] hover:bg-amber-200"
+                      : "border-amber-100/20 bg-amber-50/10 text-amber-50 hover:bg-amber-50/15"
+                  }`}
+                >
+                  <Nut className="size-4" aria-hidden />
+                  Eat an acorn (+{ENERGY_PER_ACORN} energy)
+                </button>
               </div>
-              <div
-                role="meter"
-                aria-label="Energy"
-                aria-valuemin={0}
-                aria-valuemax={MAX_ENERGY}
-                aria-valuenow={energy}
-                className="mt-2 h-2 overflow-hidden rounded-full bg-black/40"
-              >
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              <StatBox label="Score" sub={bestScore > 0 ? `Best this visit ${formatScore(bestScore)}` : undefined}>
+                {formatScore(score)}
+              </StatBox>
+              <StatBox label="Energy" sub={`Digging here costs ${digCost}`}>
+                <div className="flex items-center gap-2">
+                  <Zap className="size-5 text-amber-300" aria-hidden />
+                  <span>
+                    {energy}
+                    <span className="text-base text-amber-100/50">/{MAX_ENERGY}</span>
+                  </span>
+                </div>
                 <div
-                  className={`h-full rounded-full transition-[width] ${tooTired ? "bg-red-400" : "bg-amber-300"}`}
-                  style={{ width: `${(energy / MAX_ENERGY) * 100}%` }}
-                />
-              </div>
-            </StatBox>
-            <StatBox label="Stash" sub={`${acorns * SCORING.acorn + goldens * SCORING.golden} pts of acorns`}>
-              <div className="flex items-center gap-3">
-                <span className="inline-flex items-center gap-1">
-                  <AcornGlyph size={20} />
-                  {acorns}
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <AcornGlyph golden size={20} />
-                  {goldens}
-                </span>
-              </div>
-            </StatBox>
-            <StatBox label="Senses" sub="Each lasts the whole run">
-              <div className="flex items-center gap-3 text-xl">
-                <span className="inline-flex items-center gap-1">
-                  <Wind className="size-4 text-amber-200" aria-hidden />
-                  <span className="sr-only">Sniffs left</span>
-                  {sniffsLeft}
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <Ear className="size-4 text-amber-200" aria-hidden />
-                  <span className="sr-only">Listens left</span>
-                  {listensLeft}
-                </span>
-              </div>
-            </StatBox>
+                  role="meter"
+                  aria-label="Energy"
+                  aria-valuemin={0}
+                  aria-valuemax={MAX_ENERGY}
+                  aria-valuenow={energy}
+                  className="mt-2 h-2 overflow-hidden rounded-full bg-black/40"
+                >
+                  <div
+                    className={`h-full rounded-full transition-[width] ${tooTired ? "bg-red-400" : "bg-amber-300"}`}
+                    style={{ width: `${(energy / MAX_ENERGY) * 100}%` }}
+                  />
+                </div>
+              </StatBox>
+              <StatBox label="Stash" sub={`${acorns * SCORING.acorn + goldens * SCORING.golden} pts of acorns`}>
+                <div className="flex items-center gap-3">
+                  <span className="inline-flex items-center gap-1">
+                    <AcornGlyph size={20} />
+                    {acorns}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <AcornGlyph golden size={20} />
+                    {goldens}
+                  </span>
+                </div>
+              </StatBox>
+              <StatBox label="Senses" sub="Each lasts the whole run">
+                <div className="flex items-center gap-3 text-xl">
+                  <span className="inline-flex items-center gap-1">
+                    <Wind className="size-4 text-amber-200" aria-hidden />
+                    <span className="sr-only">Sniffs left</span>
+                    {sniffsLeft}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <Ear className="size-4 text-amber-200" aria-hidden />
+                    <span className="sr-only">Listens left</span>
+                    {listensLeft}
+                  </span>
+                </div>
+              </StatBox>
+            </div>
           </div>
-        </div>
 
-        <div className={`mt-4 rounded-xl border p-4 ${messageClass}`} aria-live="polite" aria-atomic="true">
-          <p className="flex items-center gap-1.5 text-xs uppercase tracking-[0.22em] text-amber-100/60">
-            {message.tone === "good" ? <Sparkles className="size-3.5" aria-hidden /> : null}
-            {message.kicker}
+          <div className={`mt-4 rounded-xl border p-4 ${messageClass}`} aria-live="polite" aria-atomic="true">
+            <p className="flex items-center gap-1.5 text-xs uppercase tracking-[0.22em] text-amber-100/60">
+              {message.tone === "good" ? <Sparkles className="size-3.5" aria-hidden /> : null}
+              {message.kicker}
+            </p>
+            <h3 className="display-font mt-1.5 text-xl font-semibold text-amber-50">{message.title}</h3>
+            <p className="mt-1.5 text-sm leading-6 text-amber-100/80">{message.detail}</p>
+          </div>
+
+          <p className="mt-3 text-sm leading-6 text-amber-100/60">
+            Keyboard: 1, 2, 3 or the arrow keys dig down-left, down and down-right. S sniffs, L
+            listens, E eats an acorn. Rocks can&apos;t be dug, and you can see them two rows ahead.
+            {tooTired && acorns > 0 ? " You're too tired to dig, so eat an acorn first." : ""}
           </p>
-          <h3 className="display-font mt-1.5 text-xl font-semibold text-amber-50">{message.title}</h3>
-          <p className="mt-1.5 text-sm leading-6 text-amber-100/80">{message.detail}</p>
         </div>
 
-        <p className="mt-3 text-sm leading-6 text-amber-100/60">
-          Keyboard: 1, 2, 3 or the arrow keys dig down-left, down and down-right. S sniffs, L
-          listens, E eats an acorn. Rocks can&apos;t be dug, and you can see them two rows ahead.
-          {tooTired && acorns > 0 ? " You're too tired to dig, so eat an acorn first." : ""}
-        </p>
+        <aside className="w-full space-y-4 xl:max-w-sm">
+          <div className="hidden sm:block">
+            <GameScores score={formatScore(completed?.score ?? score)} stats={scoreStats} />
+          </div>
+          <LazyScorePanel {...scorePanelProps} />
+        </aside>
       </div>
     </div>
   );
